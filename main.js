@@ -8,8 +8,10 @@
   const consoleDialog = $("consoleDialog");
   const musicButton = $("musicControl");
   const bootAudio = $("bootAudio");
-  let bootActive = false, bootPaused = false, bootDuration = 12000;
-  let soundPreference = true, soundBlocked = false, soundUnavailable = false;
+  const motionButtons = Array.from(document.querySelectorAll("[data-motion-toggle]"));
+  let bootActive = false, bootPaused = false;
+  let soundPreference = true, soundBlocked = false, soundUnavailable = false, soundPending = false;
+  let animationPaused = false;
   let sequence = 0, announceTimer = null;
   try { soundPreference = localStorage.getItem("core-os-sound") !== "off"; } catch {}
   sound.volume = .78;
@@ -26,92 +28,89 @@
     try { localStorage.setItem("core-os-sound", enabled ? "on" : "off"); } catch {}
   }
   function updateAudioButtons() {
-    const on = soundPreference && !soundBlocked && !soundUnavailable;
-    const label = soundUnavailable ? "Звук недоступен" : on ? "Звук: вкл." : "Включить звук";
+    const on = soundPreference && !soundBlocked && !soundUnavailable && (!sound.paused || bootPaused || soundPending);
+    const label = soundUnavailable ? "Музыка недоступна" : soundPending ? "Включение…" : on ? "Музыка: вкл." : "Включить музыку";
     bootAudio.textContent = label;
     musicButton.querySelector("span").textContent = label;
-    musicButton.setAttribute("aria-label", on ? "Выключить звук загрузки" : "Включить звук и повторить загрузку");
+    musicButton.setAttribute("aria-label", on ? "Выключить музыку" : "Включить музыку");
     for (const button of [bootAudio, musicButton]) {
       button.setAttribute("aria-pressed", String(on));
       button.disabled = soundUnavailable;
-      button.title = soundUnavailable ? "Аудиофайл не может быть воспроизведён" : on ? "Выключить звук" : "Включить звук";
-    }
-  }
-  function bootFraction() {
-    const percent = Number.parseInt($("core-boot-percent").textContent, 10);
-    return Number.isFinite(percent) ? Math.max(0, Math.min(1, percent / 100)) : 0;
-  }
-  function syncAudio() {
-    const duration = Number.isFinite(sound.duration) && sound.duration > 0 ? sound.duration : 12.5;
-    try {
-      sound.playbackRate = Math.max(.8, Math.min(1.4, duration / (bootDuration / 1000)));
-      const position = Math.min(duration - .04, Math.max(0, duration * bootFraction()));
-      if (Math.abs(sound.currentTime - position) > .28) sound.currentTime = position;
-    } catch {
-      // Media may not have metadata yet; retry on loadedmetadata.
+      button.title = label;
     }
   }
   async function playAudio({manual = false} = {}) {
-    if (!bootActive || bootPaused || !soundPreference || soundUnavailable || motion.matches || document.hidden) {
+    if ((bootActive && bootPaused) || !soundPreference || soundUnavailable || (document.hidden && !manual)) {
       updateAudioButtons(); return;
     }
     const token = ++sequence;
-    syncAudio();
+    soundPending = true;
+    updateAudioButtons();
     try {
+      // Use only the existing local audio element. Autoplay remains subject to the browser.
       await sound.play();
       if (token !== sequence) return;
-      if (!bootActive || bootPaused || !soundPreference) {
+      soundPending = false;
+      if ((bootActive && bootPaused) || !soundPreference) {
         sound.pause(); return;
       }
       soundBlocked = false;
     } catch {
       if (token !== sequence) return;
+      soundPending = false;
       soundBlocked = true;
-      if (manual) announce("Браузер не смог включить звук. Вступление продолжится без музыки.");
+      if (manual) announce("Браузер не смог включить музыку. Сайт продолжит работу без неё.");
     }
     updateAudioButtons();
   }
   function silence(reset = false) {
     ++sequence;
+    soundPending = false;
     sound.pause();
     if (reset) {
       try { sound.currentTime = 0; } catch {}
     }
   }
-  sound.addEventListener("loadedmetadata", () => {
-    if (bootActive && soundPreference) syncAudio();
-  });
   sound.addEventListener("error", () => {
     soundUnavailable = true;
     silence();
     updateAudioButtons();
   });
   sound.addEventListener("playing", () => {
-    if (!bootActive || bootPaused || !soundPreference) silence();
+    if ((bootActive && bootPaused) || !soundPreference) silence();
+    else soundPending = false;
+    updateAudioButtons();
   });
-  document.addEventListener("coreboot:start", event => {
+  sound.addEventListener("pause", updateAudioButtons);
+  document.addEventListener("coreboot:start", () => {
     bootActive = true;
     bootPaused = false;
-    bootDuration = Number(event.detail?.duration) || 12000;
     root.classList.add("booting");
+    // Replay restarts the visual sequence and the user's existing soundtrack.
+    // No artificial tempo/pitch adjustment and no external fetch.
     silence(true);
     soundBlocked = false;
-    updateAudioButtons();
-    // Ordinary browser play() attempt: the browser may block it until the user taps.
     if (soundPreference) void playAudio();
+    updateAudioButtons();
   });
   document.addEventListener("coreboot:pause", () => {
-    bootPaused = true; silence(); updateAudioButtons();
+    bootPaused = true;
+    silence();
+    updateAudioButtons();
   });
   document.addEventListener("coreboot:resume", () => {
     bootPaused = false;
     if (soundPreference && !soundBlocked) void playAudio();
+    updateAudioButtons();
   });
-  function finishBoot() {
+  function finishBoot(event) {
+    const wasPaused = bootPaused;
     bootActive = false;
     bootPaused = false;
     root.classList.remove("booting");
-    silence(true);
+    // The original track can continue over the site. It is controlled by the
+    // music button; skipping or completing the intro is not the mute command.
+    if (wasPaused && soundPreference && !soundBlocked) void playAudio();
     updateAudioButtons();
   }
   document.addEventListener("coreboot:finish", finishBoot);
@@ -135,22 +134,43 @@
       if (manual) announce("Анимация недоступна. Основной интерфейс работает.");
     }
   }
-  function toggleSound(replayIfNeeded) {
+  function toggleSound() {
     if (soundUnavailable) return;
-    if (soundPreference && !soundBlocked) {
-      setPreference(false); silence(); updateAudioButtons();
+    if (soundPreference && !soundBlocked && (!sound.paused || soundPending || (bootActive && bootPaused))) {
+      setPreference(false);
+      silence();
+      updateAudioButtons();
       return;
     }
     setPreference(true);
     soundBlocked = false;
-    if (bootActive) void playAudio({manual: true});
-    else if (replayIfNeeded) playIntro(true);
+    void playAudio({manual: true});
     updateAudioButtons();
   }
-  bootAudio.addEventListener("click", () => toggleSound(false));
-  musicButton.addEventListener("click", () => toggleSound(true));
+  bootAudio.addEventListener("click", toggleSound);
+  musicButton.addEventListener("click", toggleSound);
   $("replayIntro").addEventListener("click", () => playIntro(true));
   updateAudioButtons();
+
+  function applyMotionPreference() {
+    const paused = animationPaused || motion.matches;
+    root.classList.toggle("motion-paused", paused);
+    for (const button of motionButtons) {
+      button.setAttribute("aria-pressed", String(paused));
+      button.textContent = motion.matches ? "Анимация отключена" : paused ? "Включить движение" : "Пауза движения";
+      button.disabled = motion.matches;
+    }
+    if (window.CoreCinematic && typeof window.CoreCinematic.setPaused === "function") window.CoreCinematic.setPaused(paused);
+    else document.dispatchEvent(new CustomEvent("corecinematic:pause", {detail: {paused}}));
+  }
+  for (const button of motionButtons) button.addEventListener("click", () => {
+    animationPaused = !animationPaused;
+    applyMotionPreference();
+    announce(animationPaused ? "Движение карточек приостановлено." : "Движение карточек включено.");
+  });
+  if (typeof motion.addEventListener === "function") motion.addEventListener("change", applyMotionPreference);
+  window.addEventListener("load", applyMotionPreference);
+  applyMotionPreference();
 
   function setBoard(enabled) {
     root.classList.toggle("board-mode", enabled);
@@ -210,7 +230,7 @@
     }
   });
 
-  // Scroll progress is synchronized with native scrolling; no animation loop when still.
+  // Progress uses native scroll; no always-on animation loop.
   const sections = ["top", "field", "work", "drive", "network"].map($);
   const links = Array.from(document.querySelectorAll(".header-nav a, [data-board-nav]"));
   let scrollPending = false;

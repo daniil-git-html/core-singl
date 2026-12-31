@@ -1,0 +1,13 @@
+Earth surface — NASA Scientific Visualization Studio, Blue Marble, Reto Stöckli (NASA Goddard Space Flight Center); visualization Eric Sokolowsky.
+https://science.nasa.gov/svs/blue-marble-a-seamless-image-mosaic-of-the-earth-wms/
+Final 4096 × 2048 source: NASA SVS, Next Generation Blue Marble image for July, published with Draining the Oceans.
+https://science.nasa.gov/svs/draining-the-oceans/
+https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a003400/a003487/earth4K.png
+NASA Earth Observatory states the Blue Marble imagery is freely available: https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/
+
+Cloud cover — NASA Scientific Visualization Studio, GEOS-5 atmospheric model, visualization Cindy Starr.
+https://science.nasa.gov/svs/components-of-the-water-cycle-on-a-flat-map-for-science-on-a-sphere/
+Source: https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a003800/a003837/clouds-0350_print.jpg
+
+NASA Earth Science image reuse guidance: https://science.nasa.gov/earth/faq/
+The source images have been compressed and used as local textures for the original orbital presentation, rendered poster and compatibility clip. The sky and solar lighting are illustrative, not an astronomical chart, live weather, or real location tracking. No NASA endorsement or logos.

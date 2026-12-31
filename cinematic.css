@@ -1,0 +1,57 @@
+/* CORE.OS / Cinematic layers. No canvas, filters, scroll traps or hidden pre-state. */
+[data-cinematic-media] {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+[data-cinematic-plane] {
+  transform: translate3d(var(--cine-x, 0%), var(--cine-y, 0%), 0)
+    rotate(var(--cine-lean, 0deg)) scale(1.085);
+  transform-origin: 50% 50%;
+  transition: transform 350ms cubic-bezier(.15, .69, .21, 1);
+}
+
+[data-cinematic-video] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Reveal texts with contained, editorial movement; no opacity:0 before JS has
+   initialized. Titles and primary links remain readable during the short cue. */
+[data-cinematic-reveal].cine-arrive {
+  animation: cine-arrival 670ms cubic-bezier(.18, .75, .22, 1) backwards;
+  animation-delay: var(--cine-delay, 0ms);
+}
+
+@keyframes cine-arrival {
+  from { transform: translate3d(0, 15px, 0); opacity: .76; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+/* On a board or phone, keep camera drift even quieter and remove all reliance
+   on hover. The fixed photo/video dimensions remain under the layout stylesheet. */
+@media (hover: none), (pointer: coarse) {
+  [data-cinematic-plane] {
+    transform: translate3d(0, var(--cine-y, 0%), 0) scale(1.055);
+    transition-duration: 260ms;
+  }
+  @keyframes cine-arrival {
+    from { transform: translate3d(0, 9px, 0); opacity: .84; }
+    to { transform: translate3d(0, 0, 0); opacity: 1; }
+  }
+}
+
+[data-cinematic]:focus-within [data-cinematic-plane],
+[data-cinematic-media]:focus-within [data-cinematic-plane] {
+  transform: none;
+  transition: none;
+}
+[data-cinematic]:focus-within [data-cinematic-reveal] { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cinematic-plane] { transform: none !important; transition: none !important; }
+  [data-cinematic-reveal] { animation: none !important; }
+}
