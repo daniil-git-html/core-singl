@@ -1,318 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>CORE.SINGL — Персональный интерфейс оператора</title>
-<meta name="description" content="CORE.SINGL — персональный интерфейс оператора. Профиль, показатели, навыки, инженерия, проекты, связи.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22none%22 stroke=%22%2300e5ff%22 stroke-width=%228%22/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d14"><meta name="description" content="CORE.SINGL — персональный интерфейс оператора. Железнодорожная инженерия, цифровые проекты и дисциплина.">
+<title>CORE.SINGL — Персональный интерфейс</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="./style.css">
+<script src="./main.js" defer></script>
 </head>
 <body>
-
-<!-- ============================================================
-     ФОНОВАЯ СИСТЕМА — чертёж силуэта + частицы + сетка
-     ============================================================ -->
-<canvas id="bg-canvas" aria-hidden="true"></canvas>
-<canvas id="blueprint-canvas" aria-hidden="true"></canvas>
-<canvas id="trail-canvas" aria-hidden="true"></canvas>
-<div class="bg-grid" aria-hidden="true"></div>
-<div class="bg-vignette" aria-hidden="true"></div>
-
-<!-- Полоса прогресса сканирования — показывает, докуда пролистана страница -->
-<div class="scan-progress" id="scan-progress" aria-hidden="true">
-  <div class="scan-progress-track">
-    <div class="scan-progress-fill" id="scan-progress-fill"></div>
-  </div>
-  <span class="scan-progress-label mono" id="scan-progress-label">SCAN 0%</span>
+<a class="skip-link" href="#main">К основному содержанию</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="holo-line" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c7fffc"/><stop offset=".48" stop-color="#45e6e0"/><stop offset="1" stop-color="#287c94"/></linearGradient>
+<linearGradient id="holo-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6deeea" stop-opacity=".33"/><stop offset="1" stop-color="#0f616b" stop-opacity=".03"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#4be8e2" stop-opacity=".18"/><stop offset="1" stop-color="#4be8e2" stop-opacity="0"/></radialGradient>
+<symbol id="mark" viewBox="0 0 64 64"><path d="M32 3 57 17v30L32 61 7 47V17Z" fill="none" stroke="currentColor" stroke-width="2.7"/><path d="M32 11 49 21v22L32 53 15 43V21Z" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="m44 20-12-7-13 8v22l13 8 12-7M32 22l9 5v10l-9 5-9-5V27Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 22v20M23 27l18 10M41 27 23 37" stroke="currentColor" stroke-opacity=".55"/></symbol>
+<symbol id="arrow" viewBox="0 0 32 32"><path d="M7 16h17m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M7 17 17 7m-9 0h9v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="board" viewBox="0 0 24 24"><path d="M4 5h16v12H4zm5 16 3-4 3 4M2 8V3h5m15 5V3h-5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M5 11a7.2 7.2 0 1 1 2 6M5 5v6h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="terminalIcon" viewBox="0 0 24 24"><path d="m4 6 7 6-7 6m9 1h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="rail" viewBox="0 0 40 40"><path d="M10 6h20v24H10Zm0 13h20M15 30l-6 7m16-7 6 7M5 37h30M16 10h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="25" r="2" fill="currentColor"/><circle cx="25" cy="25" r="2" fill="currentColor"/></symbol>
+<symbol id="code" viewBox="0 0 40 40"><path d="m13 11-10 9 10 9m14-18 10 9-10 9M24 5l-8 30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="strength" viewBox="0 0 40 40"><path d="M3 15h5v10H3Zm29 0h5v10h-5ZM8 10h6v20H8Zm18 0h6v20h-6ZM14 20h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+<symbol id="hologram" viewBox="0 0 560 640">
+<ellipse cx="280" cy="556" rx="220" ry="62" fill="url(#halo)"/><circle cx="280" cy="300" r="214" fill="url(#halo)"/>
+<g fill="none" stroke="url(#holo-line)" stroke-width="1.1" opacity=".43"><circle cx="280" cy="300" r="206" stroke-dasharray="3 17"/><circle cx="280" cy="300" r="228" stroke-dasharray="115 44 9 37"/><path d="M280 54V32M280 566v27M34 300H12M548 300h-22"/><ellipse cx="280" cy="544" rx="201" ry="52"/><ellipse cx="280" cy="544" rx="173" ry="42" stroke-dasharray="5 6"/><ellipse cx="280" cy="564" rx="151" ry="39"/><path d="M78 544v24m404-24v24M130 576h300M280 503v95"/></g>
+<g stroke="url(#holo-line)" stroke-width="1.55" fill="url(#holo-fill)" stroke-linejoin="round">
+<path d="M280 88 245 96 221 121 216 157 225 194 246 222 246 250 218 265 185 273 142 309 120 361 90 455 103 483 117 484 139 458 175 385 187 361 190 443 209 530 280 550 351 530 370 443 373 361 385 385 421 458 443 484 457 483 470 455 440 361 418 309 375 273 342 265 314 250 314 222 335 194 344 157 339 121 315 96Z"/>
+<path fill="none" d="M280 88v462M245 96l35 43 35-43M221 121l59 18 59-18M216 157l64-18 64 18M225 194l55-31 55 31M246 222l34-26 34 26M246 250l34 26 34-26M218 265l62 11 62-11M185 273l27 57-70-21M375 273l-27 57 70-21M212 330l68-54 68 54M190 443l90-35 90 35M212 330l68 78 68-78M212 330l-22 113 90 75 90-75-22-113M209 530l71-12 71 12M187 361l-45-52-22 52 55 24-36 73-49-3M373 361l45-52 22 52-55 24 36 73 49-3M120 361l19 97-36 25M440 361l-19 97 36 25M246 222l34 28 34-28M216 157l39 3 25 12 25-12 39-3M246 180l34 16 34-16M246 250l-34 80 68 37 68-37-34-80M280 367v41M190 443l22-22 68 31 68-31 22 22"/>
+<path fill="none" opacity=".56" d="m245 96 13 43-37-18 21 36-17 37m90-98-13 43 37-18-21 36 17 37M174 297l38 33-25 31-67 0 22 54-39 68m282-186-37 33 25 31h67l-22 54 39 68M280 452l-71 78m71-78 71 78"/>
+<g transform="translate(280 338)"><circle r="35" fill="#102c36" stroke="#8ff5ee" stroke-width="1.8"/><circle r="26" fill="none" stroke-dasharray="5 4"/><path d="M0-18 16-9V9L0 18-16 9V-9Z" fill="#45e6e0" fill-opacity=".18" stroke="#c7fffc"/><path d="M0-18V18M-16-9 16 9m0-18L-16 9" stroke="#45e6e0"/></g>
+</g>
+<g stroke="#90faf4" opacity=".28" stroke-width="1"><path d="M211 137h138m-132 18h126m-116 20h106m-92 20h78M163 298h233M144 316h272M137 350h286M128 375h304M119 399h322M113 425h334M104 454h352M192 479h176M203 505h154M221 528h118"/></g>
+<g fill="#98fff8"><circle cx="280" cy="88" r="2.5"/><circle cx="221" cy="121" r="2.2"/><circle cx="339" cy="121" r="2.2"/><circle cx="185" cy="273" r="2.4"/><circle cx="375" cy="273" r="2.4"/><circle cx="212" cy="330" r="2.3"/><circle cx="348" cy="330" r="2.3"/><circle cx="190" cy="443" r="2.2"/><circle cx="370" cy="443" r="2.2"/><circle cx="280" cy="518" r="2.2"/></g>
+</symbol>
+</defs></svg>
+<div class="intro" id="intro" hidden role="region" aria-label="Вступление">
+<div class="intro-grid" aria-hidden="true"></div>
+<div class="intro-brand" aria-hidden="true"><svg><use href="#mark"/></svg><span>CORE<span class="accent">.</span>SINGL</span><small>PERSONAL INTERFACE / KAZAKHSTAN</small></div>
+<div class="intro-radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<div class="intro-figure" aria-hidden="true"><svg><use href="#hologram"/></svg><span class="scan-line"></span></div>
+<div class="intro-window iw1" aria-hidden="true"><span>01 / FIELD</span><strong>ИНЖЕНЕРИЯ</strong><div class="mini-bars"><i></i><i></i><i></i><i></i></div></div>
+<div class="intro-window iw2" aria-hidden="true"><span>02 / SYSTEMS</span><strong>ПРОЕКТЫ</strong><div class="mini-link"><i></i><i></i><i></i></div></div>
+<div class="intro-window iw3" aria-hidden="true"><span>03 / DRIVE</span><strong>ДИСЦИПЛИНА</strong><div class="mini-bars"><i></i><i></i><i></i><i></i></div></div>
+<div class="intro-word" aria-hidden="true"><span>00 / SIGNAL ESTABLISHED</span><strong>OPERATOR<span class="accent">.</span></strong><small>Железная дорога · цифровые системы · дисциплина</small><div class="loadtrack"><b></b></div></div>
+<button id="skipIntro" class="intro-skip" type="button">Пропустить <span>↗</span></button>
 </div>
-
-<!-- Скрытый режим отладки — пасхалка -->
-<div class="dev-mode-overlay" id="dev-mode-overlay" aria-hidden="true">
-  <div class="dev-mode-grid"></div>
-  <div class="dev-mode-tag" style="top:12%; left:8%">X:0128 Y:0044</div>
-  <div class="dev-mode-tag" style="top:34%; right:10%">NODE_OK</div>
-  <div class="dev-mode-tag" style="bottom:28%; left:14%">LAT:0.02s</div>
-  <div class="dev-mode-tag" style="bottom:10%; right:12%">RENDER_60FPS</div>
-  <div class="dev-mode-label mono">DEV MODE</div>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="#top" aria-label="CORE.SINGL — начало"><svg aria-hidden="true"><use href="#mark"/></svg><span><b>CORE<span class="accent">.</span>SINGL</b><small>PERSONAL INTERFACE</small></span></a>
+<nav class="header-nav" aria-label="Навигация"><a href="#field">Профиль</a><a href="#work">Проекты</a><a href="#drive">Подход</a><a href="#network">Связь</a></nav>
+<div class="header-actions"><button id="replayIntro" type="button" class="icon-button js-action" title="Повторить вступление" aria-label="Повторить вступление" hidden><svg aria-hidden="true"><use href="#replay"/></svg></button><button id="boardMode" type="button" class="board-button js-action" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#board"/></svg><span>На доску</span></button></div>
+</div></header>
+<main id="main">
+<section class="hero shell" id="top" aria-labelledby="hero-title">
+<div class="hero-copy">
+<div class="eyebrow"><span class="status-dot"></span><span>PERSONAL INTERFACE</span><i></i><span>KZ / 01</span></div>
+<h1 id="hero-title">CORE<span class="accent">.</span><br><span class="word-outline">SINGL<span class="accent">.</span></span></h1>
+<p class="hero-heading">Железная дорога.<br>Цифровые системы.<br><span>Дисциплина.</span></p>
+<p class="hero-description">Студент АЛТ Колледжа. Создаю прикладные проекты на стыке железнодорожной инженерии и технологий.</p>
+<div class="hero-actions"><a class="primary-button" href="#work">Открыть проекты <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-button" href="#field">Обо мне <span>↘</span></a></div>
 </div>
-
-<!-- ============================================================
-     СЛУЖЕБНЫЕ ЭЛЕМЕНТЫ (верхний слой)
-     ============================================================ -->
-<div class="sys-controls" role="toolbar" aria-label="Управление системой">
-  <button id="btn-music" class="sys-btn" aria-pressed="false" title="Включить/выключить музыку">
-    <span class="sys-btn-icon">♪</span><span class="sys-btn-label">МУЗЫКА</span>
-  </button>
-  <button id="btn-skip" class="sys-btn sys-btn-skip" title="Пропустить интро">
-    ПРОПУСТИТЬ ИНТРО
-  </button>
+<div class="hero-visual" aria-label="Абстрактный голографический силуэт, символ цифрового профиля" role="img">
+<div class="visual-grid"></div><div class="visual-scan"></div><div class="visual-bracket vb1"></div><div class="visual-bracket vb2"></div><div class="visual-bracket vb3"></div><div class="visual-bracket vb4"></div>
+<div class="visual-top"><span><i class="status-dot"></i> DIGITAL PROFILE</span><span>CORE / 001</span></div>
+<svg class="hero-hologram" aria-hidden="true"><use href="#hologram"/></svg>
+<div class="visual-label vl1" aria-hidden="true"><span>01 / FIELD</span><strong>RAILWAY</strong><i></i></div>
+<div class="visual-label vl2" aria-hidden="true"><span>02 / SYSTEMS</span><strong>CREATION</strong><i></i></div>
+<div class="visual-label vl3" aria-hidden="true"><span>03 / DRIVE</span><strong>DISCIPLINE</strong><i></i></div>
+<div class="visual-bottom"><div><b>CORE</b><small>ОПЕРАТОР · ЦИФРОВОЙ ПРОФИЛЬ</small></div><small>ВИЗУАЛИЗАЦИЯ / 01</small></div>
 </div>
-
-<!-- ============================================================
-     ИНТРО
-     ============================================================ -->
-<div id="intro" class="intro" aria-hidden="false">
-
-  <!-- СТАДИЯ 00 — СТАРТОВЫЙ ЭКРАН: запускает интро и музыку одним жестом -->
-  <section class="intro-stage is-active" data-stage="00" id="stage-00">
-    <div class="gate-content">
-      <div class="signal-point"></div>
-      <span class="gate-brand mono">CORE.SINGL</span>
-      <button id="btn-start-scan" class="gate-btn">
-        <span>ЗАПУСТИТЬ ПОИСК ОПЕРАТОРА</span>
-        <span class="gate-btn-icon">♪</span>
-      </button>
-      <p class="intro-line intro-line--dim">нажмите, чтобы начать сканирование и включить звук</p>
-    </div>
-  </section>
-
-  <!-- СТАДИЯ 01 — ОБНАРУЖЕНИЕ СИГНАЛА -->
-  <section class="intro-stage" data-stage="01" id="stage-01">
-    <div class="signal-point"></div>
-    <p class="intro-line intro-line--wide" data-text="СИГНАЛ СИСТЕМЫ ОБНАРУЖЕН"></p>
-    <p class="intro-line intro-line--dim" data-text="ЗАПУСК ПРОТОКОЛА ОБНАРУЖЕНИЯ..."></p>
-  </section>
-
-  <!-- СТАДИЯ 02 — ПОИСК / АНАЛИЗ (окна + терминал + голофигура) -->
-  <section class="intro-stage" data-stage="02" id="stage-02">
-    <div class="intro-terminal" id="intro-terminal">
-      <div class="intro-terminal-head">
-        <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-        <span class="intro-terminal-title">ПРОТОКОЛ ОБНАРУЖЕНИЯ</span>
-      </div>
-      <div class="intro-terminal-body" id="intro-terminal-body"></div>
-    </div>
-
-    <div class="floating-windows" id="floating-windows">
-      <!-- окна добавляются intro.js -->
-    </div>
-
-    <div class="holo-figure-wrap" id="holo-figure-wrap">
-      <canvas id="holo-figure" width="400" height="500"></canvas>
-      <div class="holo-tags" id="holo-tags">
-        <span class="holo-tag" style="--a:0deg">ФИЗИКА</span>
-        <span class="holo-tag" style="--a:60deg">ТЕХНИКА</span>
-        <span class="holo-tag" style="--a:120deg">МЫШЛЕНИЕ</span>
-        <span class="holo-tag" style="--a:180deg">КРЕАТИВ</span>
-        <span class="holo-tag" style="--a:240deg">СВЯЗИ</span>
-        <span class="holo-tag" style="--a:300deg">ПРОЕКТЫ</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- СТАДИЯ 04 — СХОЖДЕНИЕ / ПРОФИЛЬ ПОДТВЕРЖДЁН -->
-  <section class="intro-stage" data-stage="04" id="stage-04">
-    <div class="convergence-core" id="convergence-core">
-      <div class="conv-ring conv-ring--1"></div>
-      <div class="conv-ring conv-ring--2"></div>
-      <div class="conv-ring conv-ring--3"></div>
-      <div class="conv-center"></div>
-    </div>
-    <p class="intro-line intro-line--wide" data-text="ОПЕРАТОР ИДЕНТИФИЦИРОВАН"></p>
-    <p class="intro-line intro-line--brand" data-text="CORE.SINGL"></p>
-    <div class="confidence-bar-wrap">
-      <span class="intro-line--dim">УВЕРЕННОСТЬ ПРОФИЛЯ</span>
-      <div class="confidence-bar"><div class="confidence-fill" id="confidence-fill"></div></div>
-      <span class="confidence-pct" id="confidence-pct">0%</span>
-    </div>
-    <p class="intro-line intro-line--access" data-text="ДОСТУП РАЗРЕШЁН" id="access-granted"></p>
-  </section>
-
-  <!-- СТАДИЯ 05 — РАССЕИВАНИЕ ДАННЫХ (данные разлетаются вниз, к разделам) -->
-  <section class="intro-stage" data-stage="05" id="stage-05">
-    <div class="dispersal-core" id="dispersal-core">
-      <div class="conv-center"></div>
-    </div>
-    <div class="dispersal-shards" id="dispersal-shards"><!-- добавляются intro.js --></div>
-    <p class="intro-line intro-line--dim" style="margin-top:32px">ПОСТРОЕНИЕ ИНТЕРФЕЙСА...</p>
-  </section>
-
+<div class="hero-domains">
+<a href="#field" class="domain"><span class="domain-index">01 / FIELD</span><svg aria-hidden="true"><use href="#rail"/></svg><div><b>Инженерия</b><small>УЧЁБА И ПРАКТИКА</small></div><span class="domain-arrow">↗</span></a>
+<a href="#work" class="domain"><span class="domain-index">02 / SYSTEMS</span><svg aria-hidden="true"><use href="#code"/></svg><div><b>Проекты</b><small>ЦИФРОВЫЕ ПРОДУКТЫ</small></div><span class="domain-arrow">↗</span></a>
+<a href="#drive" class="domain"><span class="domain-index">03 / DRIVE</span><svg aria-hidden="true"><use href="#strength"/></svg><div><b>Дисциплина</b><small>РАЗВИТИЕ И СПОРТ</small></div><span class="domain-arrow">↗</span></a>
 </div>
-
-<!-- ============================================================
-     ГЛАВНЫЙ ИНТЕРФЕЙС — единая прокручиваемая HUD-страница
-     ============================================================ -->
-<div id="main-interface" class="main-interface" aria-hidden="true">
-
-  <header class="hud-header">
-    <div class="hud-header-brand">
-      <span class="hud-brand-name">CORE.SINGL</span>
-      <span class="hud-brand-sub">ПЕРСОНАЛЬНЫЙ ИНТЕРФЕЙС ОПЕРАТОРА</span>
-    </div>
-    <div class="hud-header-status">
-      <span class="status-dot"></span>
-      <span>СТАТУС: <strong id="hud-status">ОНЛАЙН</strong></span>
-      <span class="hud-sep">/</span>
-      <span>ЛОКАЦИЯ: <strong id="hud-location">КАЗАХСТАН</strong></span>
-    </div>
-    <button id="btn-terminal" class="hud-terminal-btn">ТЕРМИНАЛ</button>
-  </header>
-
-  <!-- HERO: ядро как переходная точка из интро, затем статично на фоне заголовка -->
-  <section class="hero-stage" id="hero-stage">
-    <canvas id="core-canvas"></canvas>
-    <div class="hero-label">
-      <span class="hero-label-eyebrow mono">СИСТЕМА АКТИВНА</span>
-      <span class="hero-label-name">CORE.SINGL</span>
-      <span class="hero-label-sub">ПЕРСОНАЛЬНЫЙ ИНТЕРФЕЙС ОПЕРАТОРА</span>
-    </div>
-    <div class="scroll-hint mono">▾ ЛИСТАЙ ВНИЗ — ДАННЫЕ ОПЕРАТОРА</div>
-  </section>
-
-  <main id="data-stream">
-    <!-- ================= PROFILE ================= -->
-    <section class="hud-section color-cyan" id="sec-profile" data-section="profile">
-      <div class="hud-section-inner hud-panel">
-        <div class="mp-eyebrow mono">01 · ПРОФИЛЬ</div>
-        <h2 class="mp-title" id="mp-profile-name">CORE</h2>
-        <p class="mp-section-label mono" id="mp-profile-id">SYSTEM ID · CORE.SINGL — КАЗАХСТАН</p>
-        <div class="mp-profile-quote" id="mp-profile-desc"></div>
-
-        <div class="mp-section">
-          <div class="mp-section-label mono">НАПРАВЛЕНИЯ</div>
-          <div class="mp-tag-row" id="mp-profile-focus"></div>
-        </div>
-
-        <div class="mp-profile-goal mono" id="mp-profile-goal"></div>
-        <p class="mp-text" id="mp-profile-note"></p>
-
-        <div class="mp-section">
-          <div class="mp-section-label mono">ИНТЕРЕСЫ</div>
-          <div class="mp-interest-grid" id="mp-profile-interests"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= PERFORMANCE ================= -->
-    <section class="hud-section color-red" id="sec-performance" data-section="performance">
-      <div class="hud-section-inner hud-panel">
-        <div class="mp-eyebrow mono">02 · ПОКАЗАТЕЛИ</div>
-        <h2 class="mp-title">СИЛОВОЙ ПРОФИЛЬ</h2>
-
-        <div class="mp-stat-grid" id="mp-perf-stats"></div>
-
-        <div class="mp-section">
-          <div class="mp-section-label mono">ПОДЪЁМЫ</div>
-          <div class="mp-lift-grid" id="mp-perf-lifts"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= SKILLS ================= -->
-    <section class="hud-section color-cyan" id="sec-skills" data-section="skills">
-      <div class="hud-section-inner hud-panel">
-        <div class="mp-eyebrow mono">03 · НАВЫКИ</div>
-        <h2 class="mp-title">НАБОР НАВЫКОВ</h2>
-        <p class="mp-section-label mono" id="mp-skill-levels"></p>
-        <div class="mp-section" id="mp-skills-list"></div>
-      </div>
-    </section>
-
-    <!-- ================= COGNITIVE ================= -->
-    <section class="hud-section color-purple" id="sec-cognitive" data-section="cognitive">
-      <div class="hud-section-inner hud-panel">
-        <div class="mp-eyebrow mono">04 · КОГНИТИВНЫЙ ПРОФИЛЬ</div>
-        <h2 class="mp-title">ДАННЫЕ НАБЛЮДЕНИЯ AI</h2>
-        <div class="mp-section" id="mp-cognitive-list"></div>
-      </div>
-    </section>
-
-    <!-- ================= ENGINEERING ================= -->
-    <section class="hud-section color-amber" id="sec-engineering" data-section="engineering">
-      <div class="hud-section-inner hud-panel">
-        <div class="mp-eyebrow mono">05 · ИНЖЕНЕРИЯ</div>
-        <h2 class="mp-title">ПОДВИЖНОЙ СОСТАВ</h2>
-        <p class="mp-section-label mono" id="mp-eng-sub">OPERATION &amp; MAINTENANCE</p>
-
-        <div class="mp-section">
-          <div class="mp-section-label mono">УЧЕБНОЕ ЗАВЕДЕНИЕ</div>
-          <p class="mp-text" id="mp-eng-institution"></p>
-        </div>
-
-        <div class="mp-section">
-          <div class="mp-section-label mono">СПЕЦИАЛЬНОСТЬ</div>
-          <p class="mp-text" id="mp-eng-specialty-ru"></p>
-          <p class="mp-text mp-text-dim" id="mp-eng-specialty-en"></p>
-        </div>
-
-        <div class="mp-section">
-          <div class="mp-section-label mono">СИСТЕМЫ</div>
-          <div class="mp-tag-row" id="mp-eng-systems"></div>
-        </div>
-
-        <div class="mp-section">
-          <div class="mp-section-label mono">МЕСТО ПРАКТИКИ</div>
-          <p class="mp-text" id="mp-eng-site"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= PROJECTS ================= -->
-    <section class="hud-section color-cyan" id="sec-projects" data-section="projects">
-      <div class="hud-section-inner hud-panel">
-        <div class="mp-eyebrow mono">06 · ПРОЕКТЫ</div>
-        <h2 class="mp-title">ФАЙЛЫ ПРОЕКТОВ</h2>
-        <div class="mp-section" id="mp-projects-list"></div>
-      </div>
-    </section>
-
-    <!-- ================= NETWORK ================= -->
-    <section class="hud-section color-green" id="sec-network" data-section="network">
-      <div class="hud-section-inner hud-panel">
-        <div class="mp-eyebrow mono">07 · СВЯЗИ</div>
-        <h2 class="mp-title">СВЯЗИ С ОПЕРАТОРОМ</h2>
-        <div class="mp-network-graph" id="mp-network-graph"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ТЕРМИНАЛ СИСТЕМЫ -->
-  <div class="sys-terminal-layer" id="sys-terminal-layer" aria-hidden="true">
-    <div class="sys-terminal-backdrop" id="sys-terminal-backdrop"></div>
-    <div class="sys-terminal" role="dialog" aria-modal="true" aria-label="Терминал системы">
-      <div class="sys-terminal-head">
-        <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-        <span class="intro-terminal-title">ТЕРМИНАЛ СИСТЕМЫ</span>
-        <button class="module-panel-close" id="sys-terminal-close" aria-label="Закрыть терминал">✕</button>
-      </div>
-      <div class="sys-terminal-body" id="sys-terminal-body"></div>
-      <div class="sys-terminal-input-row">
-        <span class="sys-terminal-prompt">&gt;</span>
-        <input id="sys-terminal-input" class="sys-terminal-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="введите 'help'">
-      </div>
-    </div>
-  </div>
-
-  <footer class="hud-footer">
-    <span>CORE.SINGL © <span id="year"></span></span>
-    <span class="hud-footer-sep">·</span>
-    <span>ВСЕ СИСТЕМЫ В НОРМЕ</span>
-  </footer>
-
+</section>
+<section class="section shell" id="field">
+<div class="section-heading"><span class="section-index">01 / FIELD</span><h2>Изучаю системы.<br>Создаю <span class="accent">решения.</span></h2><p>Понять устройство, найти закономерность и довести идею до рабочего результата.</p></div>
+<div class="field-layout">
+<article class="feature-card rail-card"><div class="card-top"><span class="tag amber">ПРОФИЛЬНОЕ ОБУЧЕНИЕ</span><svg aria-hidden="true"><use href="#rail"/></svg></div><div class="rail-diagram" aria-hidden="true"><svg viewBox="0 0 560 140"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M18 109H542M18 119h524M58 90l17-40 29-15h341l30 15 17 40v12H58zM115 35V23h98v12m133 0V23h98v12M100 49h45v31h-61m70-31h46v31h-46m207-31h45v31h-45m54-31h31l15 31h-46M220 45h120v44H220zM280 23V5m-30 18 30-18 40 18M82 100h394"/><circle cx="109" cy="103" r="13"/><circle cx="163" cy="103" r="13"/><circle cx="397" cy="103" r="13"/><circle cx="451" cy="103" r="13"/><path d="M228 56h104M228 66h104M228 76h104M203 46v43m146-43v43"/></g><path d="M20 14h73m-73 0v20m519-20h-73m73 0v20" stroke="#86e9e8" fill="none" stroke-width="1" opacity=".5"/></svg><span>TRACTION / SCHEMATIC</span></div><h3>АЛТ Колледж</h3><p>Эксплуатация и ремонт подвижного тягового состава.</p><div class="chips"><span>Тяга</span><span>Электрооборудование</span><span>Сигнализация</span><span>Защита</span></div><div class="card-foot"><span>ПРАКТИКА</span><b>ТОО «Қамқор Локомотив»</b></div></article>
+<article class="feature-card skills-card"><div class="card-top"><span class="tag">ПРАКТИЧЕСКИЕ НАВЫКИ</span><svg aria-hidden="true"><use href="#code"/></svg></div><h3>Мой инструментарий</h3><p>Сочетаю техническое мышление с AI-инструментами и практикой веб-разработки.</p><ul class="skill-list"><li><span class="skill-dot"></span><div><b>AI-assisted разработка</b><small>Прототипы, автоматизация, отладка</small></div></li><li><span class="skill-dot"></span><div><b>Веб и Firebase</b><small>Интерфейсы, авторизация, данные</small></div></li><li><span class="skill-dot"></span><div><b>Железнодорожные системы</b><small>Основы, оборудование, обслуживание</small></div></li><li><span class="skill-dot"></span><div><b>Техническое творчество</b><small>Android, диагностика, видеомонтаж</small></div></li></ul></article>
 </div>
-
-<!--
-  Фоновая музыка. Файл не входит в комплект — вставь свой mp3
-  (легально приобретённый/полученный трек). Сначала пробуется
-  assets/paranoid.mp3, затем assets/theme.mp3 как запасной вариант —
-  можно использовать любое из этих имён, что удобнее.
-  Пока файла нет, кнопка "МУЗЫКА" просто не будет ничего проигрывать —
-  сайт при этом не сломается.
--->
-<audio id="bg-music" loop preload="none">
-  <source src="assets/paranoid.mp3" type="audio/mpeg">
-  <source src="assets/theme.mp3" type="audio/mpeg">
-</audio>
-
-<script src="data.js?v=16"></script>
-<script src="core.js?v=17"></script>
-<script src="intro.js?v=15"></script>
-<script src="modules.js?v=16"></script>
-<script src="terminal.js?v=15"></script>
-<script src="main.js?v=15"></script>
-</body>
-</html>
+</section>
+<section class="section shell" id="work">
+<div class="section-heading split"><div><span class="section-index">02 / SYSTEMS</span><h2>От идеи<br>до <span class="accent">интерфейса.</span></h2></div><p>Мои цифровые проекты: железная дорога, обучение, коммуникация и эксперименты с технологиями.</p></div>
+<div class="project-grid">
+<article class="project featured"><div class="project-art art-skill" aria-hidden="true"><div class="art-window"><div class="art-top"><i></i><i></i><i></i><b>SKILLBASE / LEARN</b></div><div class="art-content"><aside><i></i><i></i><i></i><i></i></aside><div><small>LEARNING MODULE</small><strong>01 / Знания</strong><div class="art-progress"><b></b></div><div class="art-pills"><i></i><i></i><i></i></div></div></div></div><span>EDUCATION / 01</span></div><div class="project-body"><div class="project-status"><span class="status-dot"></span> ОБРАЗОВАТЕЛЬНАЯ ПЛАТФОРМА</div><h3>Skillbase<span>.</span></h3><p>Учебные материалы, тестирование, интерактивные Live-занятия, журнал и аналитика.</p><div class="project-bottom"><span>WEB · FIREBASE · EDTECH</span><a href="https://newrail-project.github.io/skillbase/" target="_blank" rel="noopener noreferrer" aria-label="Открыть Skillbase в новой вкладке">Открыть <svg aria-hidden="true"><use href="#external"/></svg></a></div></div></article>
+<article class="project featured"><div class="project-art art-chat" aria-hidden="true"><div class="art-window"><div class="art-top"><i></i><i></i><i></i><b>NEWRAIL / CHAT</b></div><div class="art-content chat-content"><aside><i></i><i></i><i></i></aside><div><small>РАБОЧАЯ ГРУППА</small><div class="bubble b-a">Организация</div><div class="bubble b-b">Рабочие чаты</div><div class="bubble b-a">Обмен файлами</div></div></div></div><span>COMMUNICATION / 02</span></div><div class="project-body"><div class="project-status"><span class="status-dot"></span> ВЕБ-ПИЛОТ</div><h3>NewRail Chat<span>.</span></h3><p>Корпоративный мессенджер: организационная структура, рабочие чаты и взаимодействие сотрудников.</p><div class="project-bottom"><span>WEB · FIREBASE · CHAT</span><a href="https://newrail-chat-07363.web.app/" target="_blank" rel="noopener noreferrer" aria-label="Открыть NewRail Chat в новой вкладке">Открыть <svg aria-hidden="true"><use href="#external"/></svg></a></div></div></article>
+<article class="project featured"><div class="project-art art-depot" aria-hidden="true"><div class="art-window"><div class="art-top"><i></i><i></i><i></i><b>NEWRAIL / DEPOT</b></div><div class="art-content depot-content"><svg viewBox="0 0 180 90"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 67h164M18 56l12-23h120l12 23v7H18zM53 33V23h74v10M90 23V10m-20 13 20-13 20 13M33 39h28v17H25m45-17h40v17H70m49-17h28l8 17h-36"/><circle cx="44" cy="67" r="7"/><circle cx="75" cy="67" r="7"/><circle cx="105" cy="67" r="7"/><circle cx="136" cy="67" r="7"/></g></svg><div><small>LOCO / RECORD</small><i></i><i></i><i></i></div></div></div><span>ENGINEERING / 03</span></div><div class="project-body"><div class="project-status amber"><span class="status-dot"></span> КОМАНДНЫЙ ПРОТОТИП / ДЕМО</div><h3>NewRail Depot<span>.</span></h3><p>Цифровой паспорт локомотива: узлы, заявки, ремонты, история и QR. Командный проект ALT TRANSPORT HACKATHON. Демонстрация, не для реальных данных.</p><details><summary>Команда проекта</summary><p>Буйленков Даниил · Голубятников Никита · Черный Богдан</p></details><div class="project-bottom"><span>WEB · RAILWAY · FIREBASE</span><a href="https://newrail-project.github.io/rail-hackathon/" target="_blank" rel="noopener noreferrer" aria-label="Открыть NewRail Depot в новой вкладке">Открыть <svg aria-hidden="true"><use href="#external"/></svg></a></div></div></article>
+</div>
+<div class="archive-heading"><span>ДРУГИЕ ПРОЕКТЫ</span><i></i><span>04—06</span></div>
+<div class="archive-grid">
+<a class="archive" href="https://daniil-git-html.github.io/corequiz-daniil/#/" target="_blank" rel="noopener noreferrer"><div><span>04 / WEB ПРОТОТИП</span><h3>CoreQuiz</h3><p>Live-квизы, QR-вход, рейтинг.</p></div><svg aria-hidden="true"><use href="#external"/></svg></a>
+<a class="archive" href="https://daniil-git-html.github.io/Depo-project/index.html" target="_blank" rel="noopener noreferrer"><div><span>05 / УЧЕБНЫЙ ПРОЕКТ</span><h3>Project Depo</h3><p>Сайт к макету ремонтного депо.</p></div><svg aria-hidden="true"><use href="#external"/></svg></a>
+<a class="archive" href="https://github.com/daniil-git-html/diana-android" target="_blank" rel="noopener noreferrer"><div><span>06 / ЭКСПЕРИМЕНТ</span><h3>D.I.A.N.A.</h3><p>Интерактивный AI-ассистент для Android.</p></div><svg aria-hidden="true"><use href="#external"/></svg></a>
+</div>
+</section>
+<section class="section shell" id="drive">
+<div class="section-heading split"><div><span class="section-index">03 / DRIVE</span><h2>Развитие —<br>не <span class="accent">случайность.</span></h2></div><p>Технические проекты и силовые тренировки объединяет привычка идти от понимания к проверяемому результату.</p></div>
+<div class="drive-layout"><article class="feature-card process"><div class="card-top"><span class="tag">МЕТОД</span><svg aria-hidden="true"><use href="#terminalIcon"/></svg></div><h3>Как я работаю</h3><ol><li><span>01</span><div><b>Разобраться</b><small>Понять устройство и логику системы.</small></div></li><li><span>02</span><div><b>Собрать прототип</b><small>Проверить, можно ли сделать идею рабочей.</small></div></li><li><span>03</span><div><b>Проверить</b><small>Разобрать ошибки и слабые места.</small></div></li><li><span>04</span><div><b>Доработать</b><small>Повторять, пока результат не станет лучше.</small></div></li></ol></article><article class="feature-card strength-card"><div class="card-top"><span class="tag amber">СИЛОВОЙ СПОРТ</span><svg aria-hidden="true"><use href="#strength"/></svg></div><h3>Собственные рекорды</h3><p>Ранее опубликованные личные результаты.</p><div class="lift-total"><span class="lift-number">330<span>кг</span></span><small>СУММА ТРЁХ ДВИЖЕНИЙ</small></div><div class="lift-list"><div><small>ЖИМ</small><strong>75<span>кг</span></strong></div><div><small>ПРИСЕД</small><strong>110<span>кг</span></strong></div><div><small>ТЯГА</small><strong>145<span>кг</span></strong></div></div></article></div>
+</section>
+<section class="section shell" id="network">
+<div class="network-panel"><div><span class="section-index">04 / NETWORK</span><h2>Остаёмся<br>на <span class="accent">связи.</span></h2><p>Открытые профили и проекты CORE.</p></div><div class="network-links"><a href="https://github.com/daniil-git-html" target="_blank" rel="noopener noreferrer"><b>GitHub</b><span>daniil-git-html</span><svg aria-hidden="true"><use href="#external"/></svg></a><a href="https://t.me/YourAssistantWeb" target="_blank" rel="noopener noreferrer"><b>Telegram</b><span>@YourAssistantWeb</span><svg aria-hidden="true"><use href="#external"/></svg></a><a href="https://www.instagram.com/core.singl" target="_blank" rel="noopener noreferrer"><b>Instagram</b><span>@core.singl</span><svg aria-hidden="true"><use href="#external"/></svg></a><a href="https://www.tiktok.com/@asurati0" target="_blank" rel="noopener noreferrer"><b>TikTok</b><span>@asurati0</span><svg aria-hidden="true"><use href="#external"/></svg></a></div></div>
+</section>
+</main>
+<footer class="footer shell"><div><svg aria-hidden="true"><use href="#mark"/></svg><div><b>CORE<span class="accent">.</span>SINGL</b><span>PERSONAL INTERFACE / KZ</span></div></div><a href="#top">К началу <span>↑</span></a></footer>
+<div class="board-dock" id="boardDock" hidden><nav aria-label="Навигация режима доски"><a href="#top" data-board-nav="top">00 Профиль</a><a href="#field" data-board-nav="field">01 Инженерия</a><a href="#work" data-board-nav="work">02 Проекты</a><a href="#drive" data-board-nav="drive">03 Подход</a><a href="#network" data-board-nav="network">04 Связь</a></nav><button id="fullscreenButton" type="button">На весь экран <span>⛶</span></button><button id="closeBoard" type="button" aria-label="Закрыть режим доски">×</button></div>
+<div class="command-launch js-action" hidden><button id="openConsole" type="button" aria-haspopup="dialog" aria-controls="consoleDialog"><svg aria-hidden="true"><use href="#terminalIcon"/></svg><span>Консоль</span></button></div>
+<dialog class="console" id="consoleDialog" aria-labelledby="consoleTitle"><div class="console-top"><div><span>CORE / COMMAND INTERFACE</span><h2 id="consoleTitle">Консоль</h2></div><button id="closeConsole" type="button" aria-label="Закрыть консоль">×</button></div><p>Перейди к разделу или управляй показом.</p><div class="console-actions"><button type="button" data-console="top"><kbd>00</kbd><span>Начало</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" data-console="field"><kbd>01</kbd><span>Инженерия</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" data-console="work"><kbd>02</kbd><span>Проекты</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" data-console="drive"><kbd>03</kbd><span>Подход</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" data-console="network"><kbd>04</kbd><span>Связь</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" data-console="replay"><kbd>R</kbd><span>Повторить вступление</span><svg aria-hidden="true"><use href="#replay"/></svg></button></div><small>Esc — закрыть · ? — открыть</small></dialog>
+<div class="sr-only" role="status" id="announcement"></div>
+</body></html>
