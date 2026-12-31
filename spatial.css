@@ -1,0 +1,66 @@
+/* CORE.OS / Opt-in spatial motion layer. Content is always present. */
+[data-spatial].spatial-ready {
+  --spatial-rx: 0deg;
+  --spatial-ry: 0deg;
+  --spatial-y: 0px;
+  --spatial-z: 0px;
+  --spatial-enter-y: 20px;
+  --spatial-enter-rotate: -5deg;
+  --spatial-delay: 0ms;
+  transform: perspective(1050px) translate3d(0, var(--spatial-y), var(--spatial-z))
+    rotateX(var(--spatial-rx)) rotateY(var(--spatial-ry));
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(.18,.8,.28,1),
+    background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+}
+
+/* Optional layer opt-in: use on a badge or mark inside an otherwise unclipped card. */
+[data-spatial].spatial-ready > [data-spatial-layer] {
+  transform: translateZ(12px);
+}
+
+[data-spatial].spatial-ready.spatial-entering {
+  animation: spatial-arrival 620ms cubic-bezier(.14,.75,.26,1) var(--spatial-delay) backwards;
+}
+
+@keyframes spatial-arrival {
+  from {
+    transform: perspective(1100px) translate3d(0,var(--spatial-enter-y),-38px)
+      rotateX(var(--spatial-enter-rotate));
+    opacity: .82;
+  }
+  to {
+    transform: perspective(1050px) translate3d(0,0,0) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@media (hover:hover) and (pointer:fine) {
+  [data-spatial].spatial-ready.spatial-active {
+    --spatial-y: -4px;
+    --spatial-z: 13px;
+    z-index: 2;
+    animation: none;
+    transition: transform 120ms ease-out, background-color 240ms ease,
+      border-color 240ms ease, box-shadow 240ms ease;
+  }
+}
+
+/* Focus keeps targets motionless; existing site-specific focus ring remains intact. */
+[data-spatial].spatial-ready:focus-within {
+  transform: none;
+  animation: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  [data-spatial].spatial-ready,
+  [data-spatial].spatial-ready.spatial-active,
+  [data-spatial].spatial-ready.spatial-entering,
+  [data-spatial].spatial-ready > [data-spatial-layer] {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

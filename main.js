@@ -1,14 +1,18 @@
 (() => {
   "use strict";
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const root = document.documentElement;
-  const intro = $("intro");
+  const boot = $("core-boot");
+  const sound = $("bootSound");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const small = window.matchMedia("(max-width: 760px)");
   const consoleDialog = $("consoleDialog");
-  let timer = null;
-  let lastFocused = null;
-  let announceTimer = null;
+  const musicButton = $("musicControl");
+  const bootAudio = $("bootAudio");
+  let bootActive = false, bootPaused = false, bootDuration = 12000;
+  let soundPreference = true, soundBlocked = false, soundUnavailable = false;
+  let sequence = 0, announceTimer = null;
+  try { soundPreference = localStorage.getItem("core-os-sound") !== "off"; } catch {}
+  sound.volume = .78;
 
   function announce(text) {
     const status = $("announcement");
@@ -17,47 +21,137 @@
     if (announceTimer !== null) window.clearTimeout(announceTimer);
     announceTimer = window.setTimeout(() => status.classList.remove("is-visible"), 3500);
   }
-
-  function hideIntro(restoreFocus = false) {
-    if (timer !== null) window.clearTimeout(timer);
-    timer = null;
-    if (intro.hidden) return;
-    intro.classList.remove("is-playing");
-    intro.hidden = true;
-    if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus({preventScroll: true});
-    lastFocused = null;
+  function setPreference(enabled) {
+    soundPreference = enabled;
+    try { localStorage.setItem("core-os-sound", enabled ? "on" : "off"); } catch {}
   }
+  function updateAudioButtons() {
+    const on = soundPreference && !soundBlocked && !soundUnavailable;
+    const label = soundUnavailable ? "Звук недоступен" : on ? "Звук: вкл." : "Включить звук";
+    bootAudio.textContent = label;
+    musicButton.querySelector("span").textContent = label;
+    musicButton.setAttribute("aria-label", on ? "Выключить звук загрузки" : "Включить звук и повторить загрузку");
+    for (const button of [bootAudio, musicButton]) {
+      button.setAttribute("aria-pressed", String(on));
+      button.disabled = soundUnavailable;
+      button.title = soundUnavailable ? "Аудиофайл не может быть воспроизведён" : on ? "Выключить звук" : "Включить звук";
+    }
+  }
+  function bootFraction() {
+    const percent = Number.parseInt($("core-boot-percent").textContent, 10);
+    return Number.isFinite(percent) ? Math.max(0, Math.min(1, percent / 100)) : 0;
+  }
+  function syncAudio() {
+    const duration = Number.isFinite(sound.duration) && sound.duration > 0 ? sound.duration : 12.5;
+    try {
+      sound.playbackRate = Math.max(.8, Math.min(1.4, duration / (bootDuration / 1000)));
+      const position = Math.min(duration - .04, Math.max(0, duration * bootFraction()));
+      if (Math.abs(sound.currentTime - position) > .28) sound.currentTime = position;
+    } catch {
+      // Media may not have metadata yet; retry on loadedmetadata.
+    }
+  }
+  async function playAudio({manual = false} = {}) {
+    if (!bootActive || bootPaused || !soundPreference || soundUnavailable || motion.matches || document.hidden) {
+      updateAudioButtons(); return;
+    }
+    const token = ++sequence;
+    syncAudio();
+    try {
+      await sound.play();
+      if (token !== sequence) return;
+      if (!bootActive || bootPaused || !soundPreference) {
+        sound.pause(); return;
+      }
+      soundBlocked = false;
+    } catch {
+      if (token !== sequence) return;
+      soundBlocked = true;
+      if (manual) announce("Браузер не смог включить звук. Вступление продолжится без музыки.");
+    }
+    updateAudioButtons();
+  }
+  function silence(reset = false) {
+    ++sequence;
+    sound.pause();
+    if (reset) {
+      try { sound.currentTime = 0; } catch {}
+    }
+  }
+  sound.addEventListener("loadedmetadata", () => {
+    if (bootActive && soundPreference) syncAudio();
+  });
+  sound.addEventListener("error", () => {
+    soundUnavailable = true;
+    silence();
+    updateAudioButtons();
+  });
+  sound.addEventListener("playing", () => {
+    if (!bootActive || bootPaused || !soundPreference) silence();
+  });
+  document.addEventListener("coreboot:start", event => {
+    bootActive = true;
+    bootPaused = false;
+    bootDuration = Number(event.detail?.duration) || 12000;
+    root.classList.add("booting");
+    silence(true);
+    soundBlocked = false;
+    updateAudioButtons();
+    // Ordinary browser play() attempt: the browser may block it until the user taps.
+    if (soundPreference) void playAudio();
+  });
+  document.addEventListener("coreboot:pause", () => {
+    bootPaused = true; silence(); updateAudioButtons();
+  });
+  document.addEventListener("coreboot:resume", () => {
+    bootPaused = false;
+    if (soundPreference && !soundBlocked) void playAudio();
+  });
+  function finishBoot() {
+    bootActive = false;
+    bootPaused = false;
+    root.classList.remove("booting");
+    silence(true);
+    updateAudioButtons();
+  }
+  document.addEventListener("coreboot:finish", finishBoot);
+  document.addEventListener("coreboot:stop", finishBoot);
 
-  function playIntro(initiatedByUser = false) {
-    hideIntro();
+  function playIntro(manual = false) {
     if (motion.matches) {
-      if (initiatedByUser) announce("Вступление отключено настройкой уменьшения движения.");
+      if (manual) announce("Вступление отключено настройкой уменьшения движения.");
       return;
     }
-    lastFocused = initiatedByUser ? document.activeElement : null;
-    intro.hidden = false;
-    // Restart CSS timelines; the actual page remains rendered and usable.
-    void intro.offsetWidth;
-    intro.classList.add("is-playing");
-    timer = window.setTimeout(() => hideIntro(initiatedByUser), small.matches ? 3300 : 5100);
-  }
-
-  $("skipIntro").addEventListener("click", () => hideIntro(true));
-  $("replayIntro").addEventListener("click", () => playIntro(true));
-  if (typeof motion.addEventListener === "function") {
-    motion.addEventListener("change", () => { if (motion.matches) hideIntro(); });
-  }
-  document.addEventListener("pointerdown", (event) => {
-    if (!intro.hidden && !intro.contains(event.target)) hideIntro();
-  }, {passive: true});
-  document.addEventListener("keydown", (event) => {
-    if (!intro.hidden && (event.key === "Escape" || event.key === "Tab" || event.key === " ")) hideIntro(event.key === "Escape");
-    if (event.key === "?" && !event.altKey && !event.ctrlKey && !event.metaKey && !consoleDialog.open) {
-      if (event.target instanceof HTMLElement && (event.target.matches("input,textarea,select") || event.target.isContentEditable)) return;
-      event.preventDefault(); hideIntro(); openConsole();
+    if (!window.CoreBoot || typeof window.CoreBoot.start !== "function") {
+      if (manual) announce("Анимация недоступна. Основной интерфейс работает.");
+      return;
     }
-  });
-  // No forced fullscreen, authentication, or NFC claims. The tag is a normal URL.
+    try {
+      window.CoreBoot.start({onComplete: finishBoot});
+    } catch {
+      try { window.CoreBoot.stop?.(); } catch {}
+      boot.hidden = true;
+      finishBoot();
+      if (manual) announce("Анимация недоступна. Основной интерфейс работает.");
+    }
+  }
+  function toggleSound(replayIfNeeded) {
+    if (soundUnavailable) return;
+    if (soundPreference && !soundBlocked) {
+      setPreference(false); silence(); updateAudioButtons();
+      return;
+    }
+    setPreference(true);
+    soundBlocked = false;
+    if (bootActive) void playAudio({manual: true});
+    else if (replayIfNeeded) playIntro(true);
+    updateAudioButtons();
+  }
+  bootAudio.addEventListener("click", () => toggleSound(false));
+  musicButton.addEventListener("click", () => toggleSound(true));
+  $("replayIntro").addEventListener("click", () => playIntro(true));
+  updateAudioButtons();
+
   function setBoard(enabled) {
     root.classList.toggle("board-mode", enabled);
     $("boardMode").setAttribute("aria-pressed", String(enabled));
@@ -68,15 +162,11 @@
       document.exitFullscreen().catch(() => {});
     }
   }
-  $("boardMode").addEventListener("click", () => {
-    hideIntro();
-    setBoard($("boardDock").hidden);
-  });
+  $("boardMode").addEventListener("click", () => setBoard($("boardDock").hidden));
   $("closeBoard").addEventListener("click", () => {
     setBoard(false);
     $("boardMode").focus({preventScroll: true});
   });
-
   const fullscreenButton = $("fullscreenButton");
   if (typeof root.requestFullscreen !== "function" || document.fullscreenEnabled === false) {
     fullscreenButton.hidden = true;
@@ -95,31 +185,32 @@
       fullscreenButton.setAttribute("aria-label", document.fullscreenElement ? "Выйти из полноэкранного режима" : "На весь экран");
     });
   }
-
   function openConsole() {
-    if (!consoleDialog.open && typeof consoleDialog.showModal === "function") consoleDialog.showModal();
+    if (!consoleDialog.open && !bootActive && typeof consoleDialog.showModal === "function") consoleDialog.showModal();
   }
   if (typeof consoleDialog.showModal === "function") {
     $("openConsole").addEventListener("click", openConsole);
     $("closeConsole").addEventListener("click", () => consoleDialog.close());
-    consoleDialog.addEventListener("click", (event) => {
+    consoleDialog.addEventListener("click", event => {
       if (event.target !== consoleDialog) return;
       const bounds = consoleDialog.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) consoleDialog.close();
     });
-    consoleDialog.querySelectorAll("[data-console]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const section = button.dataset.console;
-        consoleDialog.close();
-        if (section === "replay") playIntro(true);
-        else if ($(section)) location.hash = section;
-      });
-    });
-  } else {
-    $("openConsole").parentElement.hidden = true;
+    consoleDialog.querySelectorAll("[data-console]").forEach(button => button.addEventListener("click", () => {
+      const section = button.dataset.console;
+      consoleDialog.close();
+      if (section === "replay") playIntro(true);
+      else if ($(section)) location.hash = section;
+    }));
   }
+  document.addEventListener("keydown", event => {
+    if (event.key === "?" && !event.altKey && !event.ctrlKey && !event.metaKey && !bootActive && !consoleDialog.open) {
+      if (event.target instanceof HTMLElement && (event.target.matches("input,textarea,select") || event.target.isContentEditable)) return;
+      event.preventDefault(); openConsole();
+    }
+  });
 
-  // Mark the section nearest the viewport top without adding a dependency.
+  // Scroll progress is synchronized with native scrolling; no animation loop when still.
   const sections = ["top", "field", "work", "drive", "network"].map($);
   const links = Array.from(document.querySelectorAll(".header-nav a, [data-board-nav]"));
   let scrollPending = false;
@@ -132,6 +223,9 @@
       if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
+    const max = Math.max(1, root.scrollHeight - window.innerHeight);
+    const scroll = Math.max(0, Math.min(1, (window.scrollY || root.scrollTop || 0) / max));
+    root.style.setProperty("--scroll-progress", String(scroll));
   };
   const requestMark = () => {
     if (!scrollPending) { scrollPending = true; window.requestAnimationFrame(markSection); }
@@ -139,11 +233,9 @@
   window.addEventListener("scroll", requestMark, {passive: true});
   window.addEventListener("resize", requestMark, {passive: true});
   markSection();
-  document.querySelectorAll(".js-action").forEach((item) => {
+  document.querySelectorAll(".js-action").forEach(item => {
     if (item.contains($("openConsole")) && typeof consoleDialog.showModal !== "function") return;
     item.hidden = false;
   });
-
-  // Hash links can be deliberately shared; direct navigation must not interrupt them.
   if (!location.hash || location.hash === "#top") playIntro();
 })();
