@@ -7,7 +7,7 @@
  */
 (function(){
   "use strict";
-  const V='?v=20270101-cinema3';
+  const V='?v=20270101-hd4';
   const ASSETS={surface:'./assets/earth-surface.jpg'+V,clouds:'./assets/earth-clouds.jpg'+V,hero:'./assets/earth-hero.webp'+V,movie:'./assets/earth-boot.mp4'+V};
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const state={active:false,elapsed:0,frame:0,paused:false,visibilityPaused:false,last:0,width:0,height:0,dpr:1,callback:null,duration:14500,refs:null,phase:-1,previousFocus:null,motionQuery:null,renderer:null,video:null};
@@ -198,7 +198,9 @@
     try{
       const c=state.refs.canvas,rect=c.getBoundingClientRect();
       const w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
-      const dpr=Math.min(window.devicePixelRatio||1,w<700?1.3:1.5,Math.sqrt(1900000/(w*h)));
+      const mobile=w<700;
+      const maxPixels=mobile?1900000:3200000;
+      const dpr=Math.min(window.devicePixelRatio||1,mobile?1.45:1.65,Math.sqrt(maxPixels/(w*h)));
       if(w===state.width&&h===state.height&&Math.abs(dpr-state.dpr)<.01)return;
       state.width=w;state.height=h;state.dpr=dpr;
       c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));draw(clamp(state.elapsed/state.duration));
