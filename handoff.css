@@ -1,0 +1,19 @@
+/* The orbital view resolves directly into the real, already-loaded cover.
+   One composited opacity layer: no extra canvas, filter or media decode. */
+.core-boot {
+  opacity: var(--boot-scene-fade, 1);
+}
+.core-boot canvas, .core-boot-video {
+  opacity: 1;
+}
+
+/* During the dissolve the two views should not compete with a new parallax
+   transform; the existing card motion resumes after boot release. */
+.booting .hero [data-cinematic-plane] {
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .core-boot { opacity: 1; }
+}

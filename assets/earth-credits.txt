@@ -11,3 +11,5 @@ Source: https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a003
 
 NASA Earth Science image reuse guidance: https://science.nasa.gov/earth/faq/
 The source images have been compressed and used as local textures for the original orbital presentation, rendered poster and compatibility clip. The sky and solar lighting are illustrative, not an astronomical chart, live weather, or real location tracking. No NASA endorsement or logos.
+
+Azimuth revision: the geographic camera approaches a public country-scale reference, latitude 48.5° N / longitude 67.5° E (Kazakhstan). Ocean reflectance is artistically reconstructed from the Blue Marble image; local cloud drift is illustrative animation of the historical source, not real-time weather or satellite navigation. The final wide frame and cover are rendered from the same geographic orientation; no precise personal location or additional texture/remote requests are used.
