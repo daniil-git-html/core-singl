@@ -26,6 +26,17 @@
 
     const clamp = (number, min, max) => Math.max(min, Math.min(max, number));
     const visiblePage = () => !suspended && !document.hidden && (!boot || boot.hidden);
+    // Card imagery is intentionally absent from the cold NFC payload.
+    // Native lazy loading is enabled only after the intro and on visible tabs.
+    let stillsReady = false;
+    const hydrateStills = () => {
+      if(stillsReady || !visiblePage()) return;
+      stillsReady = true;
+      for(const stage of stages) {
+        const image = stage.querySelector('img.media-still[data-src]');
+        if(image) image.src = image.getAttribute('data-src');
+      }
+    };
     const canAnimate = () => visiblePage() && !reduced.matches && !manualPaused;
     const canPlay = () => canAnimate() && !(connection &&
       (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || '')));
@@ -67,6 +78,8 @@
       if (state.prepared) return;
       state.prepared = true;
       const video = state.video;
+      const poster = video.getAttribute('data-poster');
+      if (poster) video.setAttribute('poster', poster);
       const src = video.getAttribute('data-src');
       let loaded = false;
       if (src) { video.setAttribute('src', src); loaded = true; }
@@ -231,6 +244,7 @@
     } else stages.forEach(stage => watching.add(stage));
 
     const refresh = () => {
+      hydrateStills();
       if (!canAnimate()) {
         stop();
         pointer = null;
@@ -255,6 +269,21 @@
       refresh();
     };
     window.CoreCinematic = { setPaused };
+    // Replay can start while a card is still downloading or decoding.
+    // Release attached card media synchronously before boot chooses its clip.
+    document.addEventListener('coreboot:prepare', () => {
+      stop();
+      states.forEach(state => {
+        if (!state.video || !state.prepared) return;
+        const video = state.video;
+        video.pause();
+        video.removeAttribute('src');
+        video.removeAttribute('poster');
+        video.querySelectorAll('source[data-src]').forEach(source => source.removeAttribute('src'));
+        if (typeof video.load === 'function') video.load();
+        state.prepared = false;
+      });
+    });
     document.addEventListener('corecinematic:pause', event => {
       if (event.detail && typeof event.detail.paused === 'boolean') setPaused(event.detail.paused);
     });

@@ -1,34 +1,28 @@
-/* One opaque shot. The aperture and the native video's layout box move
-   together. object-fit:contain preserves the complete original frame at every aspect,
-   including when a tall shot docks into a shorter phone composition. */
+/* Keep ONE opaque image. Fixed media dimensions are measured outside the
+   animation; only transform + backdrop opacity move during the locked shot. */
 #core-boot { opacity:1; }
-#core-boot[data-dock-ready] {
-  --dl:calc(var(--dock-l,0px) * var(--core-dock,0));
-  --dt:calc(var(--dock-t,0px) * var(--core-dock,0));
-  --dr:calc(var(--dock-r,0px) * var(--core-dock,0));
-  --db:calc(var(--dock-b,0px) * var(--core-dock,0));
-  clip-path:inset(var(--dt) var(--dr) var(--db) var(--dl));
+#core-boot[data-dock-ready][data-moving]:not([data-flight=fallback]) { background:transparent; }
+#core-boot[data-dock-ready][data-moving]:not([data-flight=fallback])::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--orbit-space,#03070d);
+  opacity:clamp(0,calc(1 - 4 * var(--core-dock,0)),1);
 }
 #core-boot[data-dock-ready] .core-boot-video {
-  position:absolute; inset:auto; top:var(--dt); left:var(--dl);
-  width:calc(100% - var(--dl) - var(--dr));
-  height:calc(100% - var(--dt) - var(--db));
-  object-fit:contain; object-position:50% 50%; opacity:1; border:0; background:#03070d;
+  position:absolute;inset:auto;top:var(--dock-y);left:var(--dock-x);
+  width:var(--dock-w);height:var(--dock-h);object-fit:contain;
+  object-position:50% 50%;opacity:1;border:0;background:#03070d;transform-origin:0 0;
+  transform:none;
 }
-/* A grading scrim on the film must leave with the instruments,
-   otherwise its removal produces a final-frame brightness pop. */
-#core-boot[data-dock-ready]::before, #core-boot[data-dock-ready]::after {
-  opacity:var(--core-hud,1);
+#core-boot[data-dock-ready][data-moving] .core-boot-video {
+  transform:translate(calc(var(--dock-dx) * var(--core-dock,0)),calc(var(--dock-dy) * var(--core-dock,0)))
+    scale(calc(1 + (var(--dock-scale,1) - 1) * var(--core-dock,0)));
 }
-/* The real destination is a rectangular hole while the shot is on screen.
-   Progressively exposed page areas can therefore never contain a second Earth.
-   This class is removed synchronously when the boot hides. */
+#core-boot[data-dock-ready]::before { opacity:var(--core-hud,1); }
+/* Reveal the page behind the moving plane, never a competing copy of Earth. */
 html.orbit-in-flight #orbit-still { visibility:hidden; }
-/* The uncovered profile is still a modal backdrop until the one remaining
-   video frame has landed; no invisible early click-through. */
-html.orbit-in-flight :is(.header, #main, .footer, .command-launch, .board-dock, .skip-link) {
-  pointer-events:none;
-}
+html.orbit-in-flight :is(.header,#main,.footer,.command-launch,.board-dock,.skip-link) { pointer-events:none; }
+/* Deferred placeholders never show a broken-image icon before hydration. */
+#orbit-still:not([src]),.media-still[data-src]:not([src]) { visibility:hidden; }
 @media (prefers-reduced-motion:reduce) {
-  #core-boot[data-dock-ready] { clip-path:none; }
+  #core-boot[data-dock-ready] .core-boot-video { transform:none; }
 }

@@ -82,6 +82,15 @@
     updateAudioButtons();
   });
   sound.addEventListener("pause", updateAudioButtons);
+  // The intro first acquires a useful video buffer. Do not start a
+  // competing audio request until the selected silent film actually plays.
+  document.addEventListener("coreboot:prepare", () => {
+    bootActive = true;
+    bootPaused = true;
+    root.classList.add("booting");
+    silence();
+    updateAudioButtons();
+  });
   document.addEventListener("coreboot:start", () => {
     bootActive = true;
     bootPaused = false;

@@ -1,0 +1,78 @@
+# Physical/VFX source pack — research/production prep only
+
+All downloaded source images and GLBs below are passive data, not executed code. All textures were opened/verified for actual pixel dimensions and visual content. GLB JSON, buffer payload, geometry counts, textures and names were inspected; they contain no external texture URLs. The chosen GOES-R and Aqua artwork does not display people or agency marks in inspected textures or named meshes.
+
+## Recommended Blender inputs
+
+| File | Resolution / geometry | Authentic source and purpose |
+|---|---|---|
+| earth-albedo-21k.jpg | 21600 × 10800, 2 km/pixel | NASA BMNG August 2004 true-color cloud-free base without baked relief; preferred physically-lit surface |
+| earth-day-21k.jpg | 21600 × 10800, 2 km/pixel | Same August color with relief shading, alternative if no bump lighting |
+| earth-relief-21k.jpg | 21600 × 10800 | NASA topographic values scaled 0–6400 m, grayscale, non-color. Use realistically subtle elevation/bump; values above scale clipped |
+| earth-night-13k.jpg | 13500 × 6750, 3 km/pixel | NASA Black Marble 2016 colored historical composite |
+| earth-lights-13k.jpg | 13500 × 6750, 3 km/pixel | NASA Black Marble 2016 grayscale city emission only; enable primarily on night side |
+| clouds-8k.tif | 8192 × 4096, historical unaltered NASA cloud-mosaic copy | 2002 Blue Marble cloud layer, independent physically illuminated shell |
+| clouds-8k.png | 8192 × 4096, lossless grayscale derivative | use non-color alpha/mask; no invented texture or upscale |
+| land-mask-4k.png | 4096 × 2048 | NASA SVS land-sea mask, white land |
+| water-mask-4k.png | 4096 × 2048 | inversion of official mask, white water for water-only specular |
+| earth-asia-native500m-C1.jpg | 21600 × 21600, ~500 m native source | original NASA August C1 tile, 0°E–90°E, 0°N–90°N |
+| earth-eurasia-albedo-10k.jpg | 10400 × 6560 | same C1 tile cropped to W25°, S25°, E90°, N66° and downsampled; optional seamless KZ arrival regional albedo (1–2° feather) |
+| goes.glb | 6,439,892 bytes; 93,121 triangles; 28 meshes, 17 materials | NASA real GOES-R visual model, material textures include 2K normal/AO, 512px foil normal and repeated PV cell textures. Best hero spacecraft (technical relief, foil, solar grid) |
+| aqua.glb | 1,104,016 bytes; 49,401 triangles; 6 meshes, 5 materials | NASA real Aqua spacecraft, 1K albedo, foil normals. Secondary option |
+| suomi.glb | 2,283,576 bytes; 4,024 triangles | Real Suomi NPP with 1K textures, lower geometry; background only |
+| landsat.glb | 780,280 bytes; 85,364 triangles | Landsat 8 model with no embedded image textures; not chosen for premium hero |
+
+All globe-wide assets: W−180°, S−90°, E180°, N90°, north top. Blender UV V normally 1 in north; inspect known geographic landmarks to check seam, not texture defaults alone. The source Earth surface is historical and general-purpose, not a current/live geographic or meteorological map. No user geolocation is used. Only country-scale Kazakhstan is intended.
+
+## Verified provenance / usage
+
+- NASA official image and media guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/ — NASA-created content including 3D material files is generally not protected by copyright in the US; no endorsement, insignia use, identifiable people or protected third-party material. Honor source credits.
+- NASA 3D resource library: https://science.nasa.gov/3d-resources/ — available to download/use under NASA imagery guidelines. Model pages:
+  - GOES-R: https://science.nasa.gov/mission/goes-spacecraft-3d-model/
+  - Aqua: https://science.nasa.gov/3d-resources/aqua-b/ (credit NASA/Brian E. Kumanchik)
+  - Suomi NPP: https://science.nasa.gov/3d-resources/suomi-national-polar-orbiting-partnership-suomi-npp/
+  - Landsat 8: https://science.nasa.gov/3d-resources/landsat-8/
+- NASA Blue Marble: Next Generation, credit NASA Earth Observatory / Reto Stöckli, Terra MODIS:
+  - Base https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/
+  - Topographic color https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/
+  - Elevation https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/ — source credits Jesse Allen / NASA Earth Observatory and data from GEBCO / BODC.
+- NASA Black Marble: https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/ — Suomi NPP VIIRS data, Miguel Román/NASA GSFC, Joshua Stevens processing.
+- NASA SVS land mask: https://science.nasa.gov/svs/draining-the-oceans/ — Horace Mitchell/NASA GSFC, Blue Marble/Reto Stöckli.
+- NASA original Blue Marble historical clouds: https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/ — NASA GSFC / Reto Stöckli, enhancements Robert Simmon. The historical Visible Earth source record https://visibleearth.nasa.gov/images/57747/blue-marble-clouds/77558l and original file https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_8192.tif are currently unavailable (redirect/503). A preserved direct TIFF mirror has been fetched and checked byte-by-byte against its documented SHA-256 d137775d8966ab8d443fd5126dc6e7ad72072bc1ed50555c5818d221735daf0f:
+  https://github.com/voltura/voltura-worlds/blob/main/assets/orbit/ATTRIBUTION.md
+  Downloaded exact mirror URL in clouds-8k.tif.source.txt. The matching checksum is declared by the archive's author (not independently current-published by NASA); no code or custom archive texture has been imported. Full globe visually inspected, no holes.
+- Alternate daily cloud field downloaded from matteason daily-cloud-maps CC0 looks blank across most north/center — rejected; do NOT include/use it. Primary verified historical map used.
+
+Each unmodified source download has its own .source.txt URL. See SHA256SUMS for verification. Only final rendered media, not these large source textures, should ship to the website.
+
+## Why this source pack can materially improve realism
+
+- The 500m regional crop/2km global albedo preserves actual coastline shape and topographic details rather than enlarging a map preview. Kazakhstan is physically arid; its true landscape can still be green/brown in summer. Obtain cool/blue appearance through atmospheric viewing angle/lighting and ocean, not replacing real surface colors with uniform blue.
+- Actual 8K cloud field is much more detailed than 1K global approximation. Separate low-altitude cloud shell with varying opacity, modest real shadow offset and realistic sun-direction exposure. Do not bake a glowing cloud layer over the night lights.
+- A real satellite model is not a box with random greebling. Foil, metal, solar array cell-level normals and surface reflectance respond to one physically directional sun. Use GOES-R in a cinematic role, not assert the scene is its actual geostationary mission or location. One large foreground craft may appear dramatic with proper camera proximity; other satellites naturally tiny. Avoid 10 equally sized floating toy props.
+- Night lights need to dim strongly on the illuminated side; actual satellite imagery, artistic data-connection threads and atmosphere must be separated. Golden routes are explicitly artistic overlay, not observed infrastructure.
+- Real georeferencing and a source pack are not themselves a good render. A coherent wide/cropped cinematic frame, appropriate contrast, solar direction, cloud shadows, sparse glow, clean AA, adequate output bitrate and 1080p+ actual rendered pixels are required. Check decoded output 1:1, no post upscale masquerading as new resolution.
+
+Suggested Russian media credit:
+> Земная поверхность: NASA Earth Observatory / Blue Marble: Next Generation (Terra MODIS). Ночные огни: NASA Black Marble 2016, Suomi NPP VIIRS. Облачный слой: NASA Blue Marble. Модель аппарата: NASA 3D Resources / GOES-R. Художественная орбитальная сцена, не съёмка в реальном времени и не карта реальных сетей.
+
+## Blender importer compatibility and alternate spacecraft
+
+GOES-R uses KHR_texture_transform and was imported successfully in the cloud's Blender. The Aqua, Suomi, and Landsat 8 GLBs are Draco-compressed; current Debian Blender is missing its Draco decoder, therefore these models are not recommended in the current pipeline without explicit conversion.
+
+- tdrs-a.glb: uncompressed GLB 96,792 bytes, 2,964 tris, no textured trademarks; NASA/Ames Research Center, https://science.nasa.gov/3d-resources/tracking-and-data-relay-satellites-tdrs-a/ — safest secondary spacecraft, simple geometry appropriate at small projected size.
+- landsat1.glb: uncompressed GLB 16,351,272 bytes, 26,738 tris with four PBR baked maps; NASA/Ross K. Walter, https://science.nasa.gov/3d-resources/landsat-1-2-and-3/ — secondary option, inspected color map has no visible agency insignia/persons.
+- hubble.glb uncompressed but **reject for production** because NASA and ESA marks are baked into its albedo image; not approved for promotional use.
+- landsat5.glb uncompressed but **reject for production** because texture names reveal a third-party TexturesCom source with no verified derivative license here.
+
+If TDRS used, append credit NASA/Ames Research Center (TDRS visual model) to release. If Landsat 1 model used, credit NASA/Ross K. Walter (Landsat 1, 2, 3 visual model). Do not ship original source models when rendering a video.
+
+# CORE.SINGL · NIGHT
+
+This separate night-facing orbital pass uses the same NASA Blue Marble, NASA VIIRS/Black Marble and NASA real spacecraft geometry; source attribution and limitations above remain applicable. It is artistic visualization, not live satellite footage or actual communication infrastructure.
+
+The offline GLES/Mesa renderer uses actual perspective rays and spherical terrain/atmosphere/cloud geometry; solar direction was moved to the far hemisphere, and subtle cold lunar fill makes coastline/topography faintly readable. True VIIRS observed city light radiance dominates the day/night terminator. Decorative great-circle routes are deliberately subdued. Full resolution native stills preserve source detail. Foreground GOES-R (93,121 triangles), secondary Landsat 1 (26,738 triangles). The actual cloud map is gently animated and kept dim on the night side. No filter is applied to the previously encoded day movie.
+
+The night production is 15 seconds of individually rendered animation frames at 24 fps, with a locked 2-second final hold; both portrait and landscape compositions were rendered separately. H.264/AVC Main yuv420p fast-start, silent. The standard portrait is 720×1280, standard landscape 1920×1080, lite portrait 480×854 and lite landscape 960×540. A single rendition is selected before loading; no browser WebGL. The hero stills are independent native 1080×1920 and 1920×1080. Lite encodings receive direct rendered frame input, rather than transcoding the heavier H.264 clips.
+
+No external soundtrack was fetched, generated or included. The site retains the existing user-provided soundtrack separately.
