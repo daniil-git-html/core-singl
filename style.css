@@ -167,3 +167,10 @@
 }
 /* Programmatic main focus after intro is not a keyboard-tab stop. */
 #main[tabindex="-1"]:focus { outline:none; }
+
+/* Explicit offline preparation is a quiet secondary action, not a modal. */
+.show-preparation{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:clamp(16px,2vw,30px);max-width:37rem}
+.show-prepare-button{font:600 .85rem/1.25 var(--sans);color:#e3eaf1;background:transparent;border:1px solid #546577;border-radius:5px;padding:10px 15px;min-height:44px;cursor:pointer}
+.show-prepare-button:hover{border-color:var(--ink);color:white}
+.show-prepare-button:disabled{opacity:.55;cursor:default}
+#prepareShowStatus{font:.75rem/1.45 var(--sans);color:#a6b8c8;margin:0}
