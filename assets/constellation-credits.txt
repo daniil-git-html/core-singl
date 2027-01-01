@@ -1,0 +1,43 @@
+# Constellation — real geography, fictional choreography
+
+## Surface / city lights
+Source: NASA Black Marble 2016, Suomi National Polar-orbiting Partnership VIIRS instrument, via NASA EOSDIS Global Imagery Browse Services (GIBS). The night-light composites represent historical observations, not live satellite imagery. Source data were obtained by public WMS, EPSG:4326, WMS 1.1.1. North is the first image row, west is the first image column.
+
+- NASA's Black Marble 2016: https://science.nasa.gov/svs/black-marble-2016/
+- Data explanation and credit: https://science.nasa.gov/image-article/apod-2022-february-13-earth-at-night/
+- NASA Scientific Visualization Studio credit for this image: NASA / Suomi NPP VIIRS, data by Miguel Román (NASA GSFC), processing by Joshua Stevens.
+- NASA GIBS documentation: https://nasa-gibs.github.io/gibs-api-docs/access-basics/
+- NASA imagery usage: https://www.nasa.gov/nasa-brand-center/images-and-media/
+- Every actual WMS request is recorded in a .source.txt adjacent to its JPG.
+
+| Asset | Source layer | West, south, east, north | Pixels |
+|---|---|---|---|
+| night-blackmarble.jpg | VIIRS_Black_Marble, annual 2016 | -180,-90,180,90 | 4096 × 2048 |
+| night-lights.jpg | VIIRS_Night_Lights, annual 2016 | -180,-90,180,90 | 4096 × 2048 |
+| night-lights-kz.jpg | VIIRS_Night_Lights, annual 2016 | 25,25,103,66 | 4096 × 2153 |
+| kz-mask.png / kz-border.png | Natural Earth-derived silhouettes | 25,25,103,66 | 4096 × 2153 |
+
+## Country silhouette and city points
+Natural Earth, public domain. The 1:50m Admin 0 Countries and Populated Places vector datasets: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/
+Terms: https://www.naturalearthdata.com/about/terms-of-use/
+Open-source repository:
+- https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson
+- https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_populated_places.geojson
+
+The JSON contains a modest set of public city-center locations, never private addresses. The source label Nur-Sultan is updated to Astana in the provided dictionary. All synthetic link pairs are decorative and do not represent the location of any telecommunications network, transport link, or other real infrastructure. Likewise, rendered satellites are fictional set pieces, not a live orbital map. No NASA or Natural Earth endorsement is claimed.
+
+Recommended Russian package credit:
+> Основа ночной Земли: NASA Black Marble (2016), Suomi NPP/VIIRS, NASA EOSDIS GIBS. Географические контуры и точки: Natural Earth (общественное достояние). Орбитальная сцена и световые маршруты — художественная визуализация, не карта реальных сетей или съёмка в реальном времени.
+
+No network call, raw data download, or map library is needed by the website when displaying rendered media.
+# CORE.SINGL · Constellation
+
+Cinematic, fully offline rendering. This is an original artistic science-fiction sequence, not astronaut footage or a factual map of operational satellites, infrastructure, or live weather.
+
+- Two true perspective cameras (16:9 1920×1080 and 9:16 720×1280) move from the eastern Atlantic to central Kazakhstan (world-space viewpoint 48° N, 67° E). Earth remains recognizably spherical. Sun direction remains fixed to the world; optical atmospheric density falls with altitude. Clouds are lightly blended historic atmosphere.
+- NASA Earth day and Black Marble nighttime VIIRS images supply visible topography, seas and night lights. No geolocation or runtime requests. Regional night-light imagery and country geometry are separately blended near Kazakhstan.
+- Natural Earth 1:50m public-domain geographic city coordinates and country outline. The 37 actual city coordinates and 38 visualization arcs are read from constellation-geo.json. Each connection uses spherical interpolation at a defined altitude above a planet with radius 1, and its endpoints converge to the city coordinate. These lines are purely ornamental, not asserted physical communications or infrastructure. Each arc, node and pulse passes a ray/sphere occlusion check; conservative satellite radius checks keep the gold paths behind foreground hardware. Camera projection matches the GLSL pass.
+- Two original fictional spacecraft: the near compact communications spacecraft uses a metallic bus, MLI insulation, radiators, multiple antenna fixtures and two solar wings; the secondary distant observatory spacecraft has an elongated body and a different array. Hardware shapes are ray-traced OBBs plus analytic parabolic reflector, with perspective depth checks against Earth and supersampled hardware edges. Distances and dimensions are artistic, not scientifically scaled.
+- Scene motion 0–13 seconds; all cameras, satellite geometry, network pulses and effects stop on a single matching cover from 13–15 seconds. 24 fps, H.264 High, yuv420p, MP4 fast-start, silent. Any existing website audio remains separate and untouched. Low-weight start frames ensure browser initial playback doesn't reveal a blank media surface.
+- Offline build: Python 3 with NumPy/Pillow, Mesa EGL/GLES2, FFmpeg/libx264. The source textures are only inputs to pre-rendering, not runtime dependencies. Run with OPENBLAS_NUM_THREADS=1 (python render.py --movie / python render.py --movie --portrait). The assets are the four WebP start/final covers and two MP4 films, copied alone.
+- Earth day/cloud source attribution from ../../site/assets/earth-credits.txt. Other source provenance and URL manifest from the geography agent, see .source.txt files and constellation-geo.json. NASA Black Marble 2016: https://science.nasa.gov/svs/black-marble-2016/ ; Natural Earth public domain: https://www.naturalearthdata.com/about/terms-of-use/ .

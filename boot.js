@@ -1,25 +1,25 @@
-/* CORE.SINGL · Perigee. One locally rendered silent flight, one native decoder.
+/* CORE.SINGL · Constellation. One locally rendered silent flight, one native decoder.
    No simulation, live geolocation, WebGL, remote tiles or seeking per frame. */
 (() => {
   'use strict';
-  const version = '?v=20270101-perigee';
+  const version = '?v=20270101-constellation';
   const media = {
     landscape: {
-      film:'./assets/perigee-landscape.mp4',
-      opening:'./assets/perigee-start-landscape.webp',
-      cover:'./assets/perigee-landscape.webp'
+      film:'./assets/constellation-landscape.mp4',
+      opening:'./assets/constellation-start-landscape.webp',
+      cover:'./assets/constellation-landscape.webp'
     },
     portrait: {
-      film:'./assets/perigee-portrait.mp4',
-      opening:'./assets/perigee-start-portrait.webp',
-      cover:'./assets/perigee-portrait.webp'
+      film:'./assets/constellation-portrait.mp4',
+      opening:'./assets/constellation-start-portrait.webp',
+      cover:'./assets/constellation-portrait.webp'
     }
   };
   const $ = id => document.getElementById(id);
   const clamp = x => Math.min(1, Math.max(0, x));
   const chapters = [
-    ['Земля', 'Орбитальный обзор'],
-    ['Евразия', 'Снижение над континентом'],
+    ['Орбита', 'Глобальный обзор'],
+    ['Связь', 'Спутниковая сеть'],
     ['Казахстан', 'Переход к профилю']
   ];
   let active = null;
@@ -108,7 +108,7 @@
       frame = 0;
       if (!live() || docking || fallback || held()) return;
       paint();
-      if (time() >= duration() - 2.25 && time() < duration() - .16) frame = requestAnimationFrame(animateDock);
+      if (time() >= duration() - 2.8 && time() < duration() - .16) frame = requestAnimationFrame(animateDock);
     }
     function armWatchdog() {
       clearTimeout(watchdog);
@@ -118,7 +118,7 @@
       if (!live() || fallback || docking) return;
       paint();
       if (time() !== lastTime) { lastTime = time(); armWatchdog(); }
-      if (!frame && !held() && time() >= duration() - 2.25 && time() < duration() - .16)
+      if (!frame && !held() && time() >= duration() - 2.8 && time() < duration() - .16)
         frame = requestAnimationFrame(animateDock);
     }
     function naturalEnd() {
