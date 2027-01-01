@@ -26,59 +26,65 @@
 
 .agent-key{position:absolute;z-index:3;bottom:47px;left:15%;right:15%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;pointer-events:none}.agent-key span{background:#0e1b2bc7;border-top:1px solid #a3d3f86b;padding:6px 3px;text-align:center;color:#e9f3fc;font:650 10px/1.2 var(--mono);letter-spacing:.06em;white-space:nowrap}@media(max-width:760px){.agent-key{left:12%;right:12%;bottom:38px;gap:6px}.agent-key span{font-size:9px;padding:5px 2px}}
 
-/* Constellation. The orbital image is a whole composition, not a
-   background texture; no headline, controls or text float above it. */
+/* VFX edition. A large editorial plate takes the stage. The photograph
+   stands on its own: no faux HUD, text, CTA or gradients over the artwork. */
 :root {
   --bg:#080d16; --panel:#101923; --panel2:#141f2c; --line:#293746;
   --ink:#f1f4f7; --muted:#b2bfcc; --accent:#a5cce8; --ice:#d9e8f0;
-  --orbit-gold:#d8b16f;
+  --orbit-gold:#dbb678; --space:#03070d;
 }
 .header { background:#080d16f5; }
 .brand .accent,.hero-atlas h1 .accent { color:var(--orbit-gold); }
-.hero-atlas {
-  --plate-gap:clamp(24px,3vw,78px);
-  display:grid; grid-template-columns:minmax(0,.81fr) minmax(0,1.19fr);
+.hero-atlas.shell {
+  --stage-gutter:clamp(24px,3.3vw,96px);
+  --plate-gap:clamp(22px,2.8vw,84px);
+  width:min(calc(100% - 2 * var(--stage-gutter)),3650px);
+  display:grid; grid-template-columns:minmax(0,.31fr) minmax(0,.69fr);
   gap:var(--plate-gap); align-items:center;
-  min-height:clamp(360px,calc(100svh - var(--header) - 26px),1340px);
-  padding:clamp(22px,4vh,60px) 0;
+  min-height:clamp(360px,calc(100svh - var(--header) - 20px),1740px);
+  padding:clamp(18px,3vh,56px) 0 clamp(28px,4vh,68px);
   margin-top:0; border:0; border-radius:0; background:transparent; overflow:visible;
 }
-.hero-atlas .hero-copy { max-width:none; padding:0; margin:0; align-self:center; }
-.hero-atlas .eyebrow { color:#c1cfdb; font-weight:560; margin:0 0 clamp(18px,3vh,40px); }
+.hero-atlas .hero-copy {
+  max-width:none; padding:0; margin:0; align-self:center; min-width:0;
+  container-type:inline-size;
+}
+.hero-atlas .eyebrow { color:#c1cfdb; font-weight:560; margin:0 0 clamp(18px,3vh,44px); }
 .eyebrow-rule { display:inline-block; width:30px; height:1px; background:var(--orbit-gold); }
 .hero-atlas h1 {
-  font-size:clamp(66px,8.7vw,215px); text-shadow:none;
-  letter-spacing:-.081em; line-height:.88; margin:0 0 clamp(21px,3.4vh,45px);
+  font-size:clamp(48px,6.5vw,245px); font-size:clamp(48px,24cqi,245px);
+  text-shadow:none; letter-spacing:-.085em; line-height:.88; margin:0 0 clamp(21px,3.4vh,45px);
+  white-space:nowrap;
 }
 .hero-atlas .hero-os { color:#e0e8ef; }
-.hero-atlas .hero-heading { font-weight:665; }
-.hero-atlas .hero-description { max-width:34ch; line-height:1.55; color:#b8c4d0; }
+.hero-atlas .hero-heading { font-weight:665; font-size:clamp(25px,2.4vw,80px); }
+.hero-atlas .hero-description { max-width:32ch; line-height:1.55; color:#b8c4d0; }
+.hero-atlas .hero-actions { gap:16px clamp(16px,2vw,30px); }
 .hero-atlas .primary-button { background:#e5edf4; color:#111b26; border-color:#e5edf4; }
 .hero-atlas .primary-button:hover { background:#fff; border-color:#fff; box-shadow:none; }
 .orbital-figure {
   margin:0; min-width:0; align-self:center; display:grid;
-  grid-template-rows:minmax(0,1fr) auto; border:1px solid #283747;
-  background:#111b26; overflow:hidden;
+  grid-template-rows:minmax(0,1fr) auto; border:0;
+  background:transparent; overflow:hidden;
 }
 .orbital-window {
   position:relative; min-width:0; aspect-ratio:16 / 9;
-  background:#03070d; overflow:hidden;
+  background:var(--space); overflow:hidden;
 }
 .orbital-window picture,.orbital-window img {
   display:block; position:absolute; inset:0; width:100%; height:100%;
 }
 .orbital-window img { object-fit:contain; object-position:50% 50%; }
 .orbital-caption {
-  display:flex; gap:clamp(10px,1vw,22px); align-items:baseline;
-  padding:clamp(12px,1.1vw,24px) clamp(13px,1.45vw,33px); border-top:1px solid #283747;
-  background:#111b26; color:#e2e9f0;
+  display:flex; gap:clamp(10px,1vw,22px); justify-content:space-between; align-items:baseline;
+  padding:clamp(11px,1vw,24px) 0 0; border-top:1px solid #293746;
+  background:transparent; color:#d8e1ea;
   font:580 clamp(14px,1.2vw,28px)/1.25 var(--sans); letter-spacing:-.015em;
 }
-.plate-number,.orbital-caption small {
-  font:500 clamp(10px,.73vw,15px)/1.4 var(--mono); letter-spacing:.025em; color:#a8bacc;
+.orbital-caption small {
+  font:500 clamp(10px,.73vw,15px)/1.4 var(--mono); letter-spacing:.025em; color:#a2b2c3;
+  margin-left:auto; text-align:right;
 }
-.plate-number { color:#e1b875; border-right:1px solid #455465; padding-right:clamp(10px,1vw,22px); }
-.orbital-caption small { margin-left:auto; text-align:right; }
 .feature-card,.project,.archive,.history-card,.agent-feature,.network-panel {
   border-radius:7px; box-shadow:none; border-color:var(--line);
 }
@@ -87,59 +93,76 @@
 .project-status { color:#b5d1e4; }
 .agent-tags span { background:#141f2a; border-color:#36495b; }
 @media(min-width:2100px){
-  .hero-atlas h1 { font-size:clamp(191px,8.2vw,315px); }
+  .hero-atlas h1 { font-size:clamp(144px,6.5vw,245px); font-size:clamp(144px,24cqi,245px); }
   .hero-atlas .hero-copy { max-width:100%; }
+  .orbital-caption small { font-size:clamp(13px,.72vw,25px); }
 }
-@media(min-width:761px) and (max-width:1050px){
-  .hero-atlas { grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr); gap:22px; }
-  .hero-atlas h1 { font-size:clamp(63px,8.8vw,94px); }
+@media (min-width:761px) and (max-width:1150px){
+  .hero-atlas.shell { grid-template-columns:minmax(0,.36fr) minmax(0,.64fr); gap:20px; }
+  .hero-atlas h1 { font-size:clamp(48px,7.2vw,86px); font-size:clamp(48px,24cqi,86px); }
 }
 @media(min-width:761px) and (max-height:520px){
-  .hero-atlas { min-height:0; }
+  .hero-atlas.shell { min-height:0; padding-top:10px; }
   .hero-atlas .eyebrow { margin-bottom:14px; }
-  .hero-atlas h1 { font-size:clamp(64px,7.5vw,101px); margin-bottom:16px; }
+  .hero-atlas h1 { margin-bottom:16px; }
 }
 @media(max-width:760px), (orientation:portrait) and (max-width:1000px){
-  .hero-atlas {
-    grid-template-columns:minmax(0,1fr); grid-template-areas:"plate" "copy";
-    gap:clamp(19px,5.8vw,35px); padding:13px 0 10px; margin-top:0; min-height:0;
+  .hero-atlas.shell {
+    width:100%; grid-template-columns:minmax(0,1fr); grid-template-areas:"plate" "copy";
+    gap:clamp(20px,4.6vw,36px); padding:0 0 12px; margin-top:0; min-height:0;
   }
   .orbital-figure { grid-area:plate; }
-  .orbital-caption { padding:10px 12px; gap:11px; }
-  .hero-atlas .hero-copy { grid-area:copy; padding:0 1px; }
+  .orbital-caption { padding:10px var(--side) 0; gap:12px; }
+  .hero-atlas .hero-copy { grid-area:copy; padding:0 var(--side); }
   .hero-atlas .eyebrow { margin-bottom:15px; font-size:10px; }
-  .hero-atlas h1 { font-size:clamp(66px,16.8vw,111px); margin-bottom:17px; }
+  .hero-atlas h1 { font-size:clamp(65px,16.8vw,115px); margin-bottom:17px; }
   .hero-atlas .hero-heading { margin-bottom:9px; }
   .hero-atlas .hero-description { max-width:41ch; }
 }
+/* Both masters are already intentionally framed by the director. Preserve
+   every pixel at native aspect whenever possible. On a short phone only
+   empty letterbox margins grow, never zoom past the spacecraft. */
 @media screen and (orientation:portrait){
   .orbital-window { aspect-ratio:9 / 16; }
 }
-/* The whole satellite composition is retained on compact portrait phones.
-   Height can shrink to keep the next heading in view; only space margins
-   grow. Neither the image nor the docking video is ever zoom-cropped. */
 @media screen and (orientation:portrait) and (max-width:579px){
   .orbital-window {
     aspect-ratio:auto;
-    height:min(calc((100vw - 2 * var(--side) - 2px) * 16 / 9),max(270px,calc(100svh - var(--header) - 215px)));
+    height:min(calc(100vw * 16 / 9),max(255px,calc(100svh - var(--header) - 105px)));
   }
 }
 @media screen and (orientation:portrait) and (min-width:580px){
-  .hero-atlas {
-    grid-template-areas:"copy plate"; grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);
+  .hero-atlas.shell {
+    width:calc(100% - var(--side) * 2);
+    grid-template-areas:"copy plate"; grid-template-columns:minmax(0,.37fr) minmax(0,.63fr);
     gap:20px; padding:22px 0;
   }
-  .hero-atlas .hero-copy { align-self:center; }
-  .hero-atlas h1 { font-size:clamp(50px,8vw,95px); }
-  .hero-atlas .hero-heading { font-size:clamp(23px,4vw,41px); }
+  .hero-atlas .hero-copy { align-self:center; padding:0; }
+  .hero-atlas h1 { font-size:clamp(46px,6.6vw,96px); font-size:clamp(46px,24cqi,96px); }
+  .hero-atlas .hero-heading { font-size:clamp(23px,3.6vw,41px); }
   .hero-atlas .hero-actions { gap:8px 14px; }
+  .orbital-caption { padding-inline:0; }
+}
+@media screen and (orientation:landscape) and (min-width:580px) and (max-width:760px) and (max-height:520px) {
+  .hero-atlas.shell {
+    width:calc(100% - 2 * var(--side)); grid-template-areas:"copy plate";
+    grid-template-columns:minmax(0,.36fr) minmax(0,.64fr);
+    gap:16px; padding:12px 0;
+  }
+  .hero-atlas .hero-copy { padding:0; }
+  .hero-atlas h1 { font-size:clamp(44px,7vw,60px); font-size:clamp(44px,24cqi,60px); margin-bottom:13px; }
+  .hero-atlas .hero-heading { font-size:21px; }
+  .hero-atlas .hero-description { font-size:14px; line-height:1.4; margin-bottom:12px; }
+  .hero-atlas .eyebrow { margin-bottom:10px; }
+  .hero-atlas .hero-actions { gap:6px 12px; }
+  .orbital-caption { padding-inline:0; }
 }
 @media (max-width:360px) {
   .orbital-caption { gap:8px; }
-  .orbital-caption small { font-size:9px; max-width:17ch; }
+  .orbital-caption small { font-size:9px; max-width:18ch; }
 }
 @media print {
-  .hero-atlas { display:block; min-height:0; padding:12px 0; }
+  .hero-atlas.shell { display:block; min-height:0; padding:12px 0; }
   .orbital-figure { display:none; }
 }
 /* Programmatic main focus after intro is not a keyboard-tab stop. */

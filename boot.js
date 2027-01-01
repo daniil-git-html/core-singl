@@ -1,18 +1,18 @@
-/* CORE.SINGL · Constellation. One locally rendered silent flight, one native decoder.
+/* CORE.SINGL · VFX. One locally rendered silent flight, one native decoder.
    No simulation, live geolocation, WebGL, remote tiles or seeking per frame. */
 (() => {
   'use strict';
-  const version = '?v=20270101-constellation';
+  const version = '?v=20270101-vfx';
   const media = {
     landscape: {
-      film:'./assets/constellation-landscape.mp4',
-      opening:'./assets/constellation-start-landscape.webp',
-      cover:'./assets/constellation-landscape.webp'
+      film:'./assets/vfx-landscape.mp4',
+      opening:'./assets/vfx-start-landscape.webp',
+      cover:'./assets/vfx-landscape.webp'
     },
     portrait: {
-      film:'./assets/constellation-portrait.mp4',
-      opening:'./assets/constellation-start-portrait.webp',
-      cover:'./assets/constellation-portrait.webp'
+      film:'./assets/vfx-portrait.mp4',
+      opening:'./assets/vfx-start-portrait.webp',
+      cover:'./assets/vfx-portrait.webp'
     }
   };
   const $ = id => document.getElementById(id);
