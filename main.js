@@ -113,10 +113,14 @@
     updateAudioButtons();
   });
   function finishBoot(event) {
+    if(event?.detail?.reason==='quality-change'){
+      silence();bootActive=false;bootPaused=false;root.classList.remove("booting");return;
+    }
     const wasPaused = bootPaused;
     bootActive = false;
     bootPaused = false;
     root.classList.remove("booting");
+    if(event?.detail?.reason==="poster") announce("Не удалось запустить выбранное качество. Можно выбрать «Баланс» или «Быстро» и повторить.");
     // The original track can continue over the site. It is controlled by the
     // music button; skipping or completing the intro is not the mute command.
     if (wasPaused && soundPreference && !soundBlocked) void playAudio();

@@ -61,7 +61,7 @@
   document.addEventListener('coreboot:prepare',begin);
   document.addEventListener('coreboot:cover',loadCover);
   document.addEventListener('coreboot:finish',()=>end());
-  document.addEventListener('coreboot:stop',()=>end());
+  document.addEventListener('coreboot:stop',event=>end(event.detail?.reason!=='quality-change'));
   document.addEventListener('coreboot:handoff',event=>{
     if(!active||!event.cancelable||typeof event.detail?.finish!=='function')return;
     event.preventDefault();boot.style.setProperty('--core-dock','1');

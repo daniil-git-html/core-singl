@@ -2,21 +2,27 @@
    stored; never download the existing soundtrack or the long card loops. */
 (() => {
   'use strict';
-  const release='20270101-fast', base=new URL('./',document.baseURI||location.href);
+  const config=window.CoreShowMediaConfig,release=config.release, base=new URL('./',document.baseURI||location.href);
   const version='?v='+release, name='core-singl-show:'+base.pathname+':'+release;
   const url=file=>new URL(file+version,base).href;
   const marker=o=>new URL('__core-show-'+o+version,base).href;
   const shell=['index.html','favicon.svg','style.css','boot.css','cinematic.css','handoff.css',
-    'fast-cache.js','boot.js','handoff.js','main.js','cinematic.js','assets/loco-poster.webp','assets/ai-poster.webp'];
-  const sizes={portrait:2361250,landscape:4209113};
-  const files=o=>[...shell,'assets/night-'+o+'.mp4','assets/night-'+o+'.webp','assets/night-start-'+o+'.webp'];
+    'media-settings.js','fast-cache.js','boot.js','handoff.js','main.js','cinematic.js','assets/loco-poster.webp','assets/ai-poster.webp'];
+  const movie=o=>'assets/'+config.entries[o].standard[0],size=o=>config.entries[o].standard[1];
+  const files=o=>[...shell,movie(o),'assets/night-'+o+'.webp','assets/'+(config.entries[o].standard[5]||'night-start-'+o+'.webp')];
   const orientation=()=>window.matchMedia('(orientation: portrait)').matches?'portrait':'landscape';
-  const label=o=>o==='portrait'?'вертикального экрана · 720p':'горизонтального экрана · 1080p';
+  const label=o=>(o==='portrait'?'вертикального экрана':'горизонтального экрана')+' · '+config.entries[o].standard[4];
   const available=()=>window.isSecureContext&&'caches' in window&&'serviceWorker' in navigator;
   const controlled=()=>available()&&navigator.serviceWorker.controller?.scriptURL===url('sw.js');
   const button=document.getElementById('prepareShow'),status=document.getElementById('prepareShowStatus');
   let work=null,refreshToken=0;
   function message(text){if(status)status.textContent=text;}
+  function readyMessage(o){
+    const preference=window.CoreShowMedia.preference();
+    if(preference==='fast'||preference==='balanced'){
+      message('Высокое качество сохранено · '+label(o)+'. Для гарантированного показа без интернета выберите «Высокое» или «Авто». '+(preference==='fast'?'Быстрый ролик не сохранён.':'Режим «Баланс» доступен офлайн, если его ролик уже сохранён.'));
+    }else message('Готово к показу без интернета · '+label(o)+'. Музыка и видео карточек не сохранены.');
+  }
   async function prepared(o){
     if(!controlled())return false;
     try{
@@ -30,7 +36,7 @@
         if(item?.url!==key||!Number.isInteger(item.bytes)||item.bytes<=0)return false;
         const got=await cache.match(key);
         if(!got?.ok||got.status!==200||Number(got.headers.get('X-Core-Bytes'))!==item.bytes)return false;
-        if(list[i]==='assets/night-'+o+'.mp4'&&item.bytes!==sizes[o])return false;
+        if(list[i]===movie(o)&&item.bytes!==size(o))return false;
       }
       return true;
     }catch{return false;}
@@ -61,11 +67,17 @@
     });
   }
   async function store(cache,file,o,signal){
-    const key=url(file), response=await fetch(key,{signal,credentials:'same-origin',cache:'force-cache'});
-    if(!response.ok||response.status!==200)throw Error('HTTP '+response.status);
-    const blob=await response.blob();
+    const key=url(file),expected=file===movie(o)?size(o):0;
+    let response=null,blob=null;
+    if(expected){
+      try{blob=await bounded(window.CoreShowMedia.cached(o,'standard'),signal,3500);}catch{if(signal.aborted)throw Error('Cancelled');}
+    }
+    if(!blob){
+      response=await fetch(key,{signal,credentials:'same-origin',cache:'force-cache'});
+      if(!response.ok||response.status!==200)throw Error('HTTP '+response.status);
+      blob=await response.blob();
+    }
     if(signal.aborted||!blob.size)throw Error('Empty response');
-    const expected=file==='assets/night-'+o+'.mp4'?sizes[o]:0;
     if(expected){
       const head=new Uint8Array(await blob.slice(0,12).arrayBuffer());
       if(blob.size!==expected||String.fromCharCode(...head.slice(4,8))!=='ftyp')throw Error('Incomplete movie');
@@ -81,7 +93,7 @@
       const head=await blob.slice(0,150).text();
       if((mime&&!allowed.test(mime))||/^\s*<(?:!doctype|html|head|body)/i.test(head))throw Error('Wrong file');
     }else if(file.endsWith('.svg')&&!/<svg\b/i.test(await blob.slice(0,200).text()))throw Error('Invalid icon');
-    const headers=new Headers(response.headers);
+    const headers=new Headers(response?.headers||{'Content-Type':'video/mp4'});
     headers.delete('Content-Encoding');headers.set('Content-Length',String(blob.size));headers.set('X-Core-Bytes',String(blob.size));
     await cache.put(key,new Response(blob,{status:200,headers}));
     // Verify bodies after storage, not merely that put() returned.
@@ -97,8 +109,8 @@
     }
     button.disabled=false;button.textContent='Подготовить показ';
     const ready=await prepared(o);if(token!==refreshToken||work)return;
-    if(ready)message('Готово к показу без интернета · '+label(o)+'. Музыка и видео карточек не сохранены.');
-    else message('Сохранить вступление и профиль для '+label(o)+'. Музыка не скачивается.');
+    if(ready)readyMessage(o);
+    else message('Сохранить вступление в высоком качестве и профиль для '+label(o)+'. Музыка не скачивается.');
   }
   async function prepare(){
     if(work){work.abort();return;}
@@ -108,7 +120,7 @@
     button.textContent='Отменить подготовку';
     const replay=document.getElementById('replayIntro');if(replay)replay.disabled=true;
     try{
-      if(await prepared(o)){message('Готово к показу без интернета · '+label(o)+'. Музыка и видео карточек не сохранены.');return;}
+      if(await bounded(prepared(o),controller.signal,5000)){readyMessage(o);return;}
       if(controller.signal.aborted)throw Error('Cancelled');
       message('Включаем автономный режим…');
       await awaitControl(controller.signal);
@@ -121,7 +133,7 @@
       if(controller.signal.aborted||!controlled())throw Error('Cancelled');
       await cache.put(marker(o),new Response(JSON.stringify({release,orientation:o,files:record}),{headers:{'Content-Type':'application/json'}}));
       if(!await prepared(o))throw Error('Offline verification failed');
-      message('Готово к показу без интернета · '+label(o)+'. Музыка и видео карточек не сохранены.');
+      readyMessage(o);
     }catch(error){
       message(controller.signal.aborted?'Подготовка отменена.':'Не удалось сохранить показ. Проверьте сеть и повторите.');
     }finally{
@@ -134,6 +146,8 @@
     button.addEventListener('click',()=>{void prepare();});
     window.matchMedia('(orientation: portrait)').addEventListener?.('change',()=>{void refresh();});
     navigator.serviceWorker?.addEventListener?.('controllerchange',()=>{void refresh();});
+    document.addEventListener('coreboot:qualitychange',()=>{if(document.getElementById('core-boot')?.hidden)void refresh();});
+    document.addEventListener('coreboot:finish',()=>{void refresh();});
     void refresh();
   }
 })();

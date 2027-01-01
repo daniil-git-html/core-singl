@@ -174,3 +174,9 @@
 .show-prepare-button:hover{border-color:var(--ink);color:white}
 .show-prepare-button:disabled{opacity:.55;cursor:default}
 #prepareShowStatus{font:.75rem/1.45 var(--sans);color:#a6b8c8;margin:0}
+
+.quality-control{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font:600 .78rem/1.4 var(--sans)}
+.quality-control select{min-height:40px;color:var(--ink);background:#142232;border:1px solid #526474;border-radius:5px;padding:7px 10px;font:600 .82rem var(--sans)}
+.show-update{font:.72rem/1.4 var(--sans);color:#a6b8c8;text-decoration:underline;text-underline-offset:3px}
+
+#showQualityInfo{font:.73rem/1.4 var(--sans);color:var(--muted)}

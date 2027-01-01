@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d16"><title>CORE.SINGL · Обновление</title><style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#080d16;color:#f0f4fa;font-family:system-ui,sans-serif}main{width:min(34rem,calc(100% - 36px));padding:32px 0}h1{font-size:clamp(2rem,6vw,3.8rem);letter-spacing:-.065em;margin:.4em 0}p{color:#b7c6d4;line-height:1.6}button,a{display:inline-block;margin:10px 8px 0 0;padding:12px 18px;border:1px solid #68798d;border-radius:5px;background:#172536;color:#f0f4fa;font:600 1rem system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.5}
+</style></head><body><main><small>CORE.SINGL / HQ</small><h1>Обновление показа.</h1><p id="status" role="status">Подключаем новую версию сайта…</p><button id="retry" type="button" disabled>Повторить</button><a href="./?refresh=1">Открыть профиль</a><p>Ссылка NFC остаётся прежней. При необходимости заново подготовьте показ в новом качестве.</p></main>
+<script>
+(() => {
+  const status=document.getElementById('status'),retry=document.getElementById('retry');
+  const worker=new URL('./sw.js?v=20270101-hq',location.href).href;
+  let running=false;
+  async function activate(){
+    if(running)return;running=true;retry.disabled=true;status.textContent='Подключаем новую версию сайта…';
+    if(!('serviceWorker' in navigator)){status.textContent='Этот браузер не поддерживает автономный режим. Откройте профиль обычным способом.';running=false;retry.disabled=false;return;}
+    const sw=navigator.serviceWorker,ready=()=>sw.controller?.scriptURL===worker;
+    let timeout=0,listener=null,live=true;
+    try{
+      await Promise.race([
+        (async()=>{
+          if(ready())return;
+          await sw.register(worker,{scope:'./',updateViaCache:'none'});
+          if(!live||ready())return;
+          await new Promise(resolve=>{listener=()=>{if(ready())resolve();};sw.addEventListener('controllerchange',listener);listener();});
+        })(),
+        new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('timeout')),18000);})
+      ]);
+      if(!ready())throw Error('not controlling');
+      status.textContent='Готово. Открываем обновлённый профиль…';
+      location.replace(new URL('./',location.href).href);
+    }catch{
+      status.textContent='Пока не удалось подключить новую версию. Проверьте сеть, нажмите «Повторить» или обновите страницу.';
+      running=false;retry.disabled=false;
+    }finally{live=false;clearTimeout(timeout);if(listener)sw.removeEventListener('controllerchange',listener);}
+  }
+  retry.addEventListener('click',activate);void activate();
+})();
+</script></body></html>
