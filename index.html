@@ -2,15 +2,15 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b111b"><meta name="description" content="CORE.SINGL — личный сайт Даниила: проекты, интересы, разработка и силовой спорт.">
+<meta name="theme-color" content="#0c1015"><meta name="description" content="CORE.SINGL — личный сайт Даниила: проекты, интересы, разработка и силовой спорт.">
 <title>CORE.OS — Даниил / CORE.SINGL</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20270101-azimuth"><link rel="stylesheet" href="./style.css?v=20270101-azimuth">
-<link rel="stylesheet" href="./boot.css?v=20270101-azimuth"><link rel="stylesheet" href="./cinematic.css?v=20270101-azimuth">
-<link rel="stylesheet" href="./handoff.css?v=20270101-azimuth">
-<script src="./boot.js?v=20270101-azimuth" defer></script>
-<script src="./handoff.js?v=20270101-azimuth" defer></script>
-<script src="./main.js?v=20270101-azimuth" defer></script>
-<script src="./cinematic.js?v=20270101-azimuth" defer></script>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20270101-perigee"><link rel="stylesheet" href="./style.css?v=20270101-perigee">
+<link rel="stylesheet" href="./boot.css?v=20270101-perigee"><link rel="stylesheet" href="./cinematic.css?v=20270101-perigee">
+<link rel="stylesheet" href="./handoff.css?v=20270101-perigee">
+<script src="./boot.js?v=20270101-perigee" defer></script>
+<script src="./handoff.js?v=20270101-perigee" defer></script>
+<script src="./main.js?v=20270101-perigee" defer></script>
+<script src="./cinematic.js?v=20270101-perigee" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">К основному содержанию</a>
@@ -27,12 +27,12 @@
 <symbol id="strength" viewBox="0 0 40 40"><path d="M3 15h5v10H3Zm29 0h5v10h-5ZM8 10h6v20H8Zm18 0h6v20h-6ZM14 20h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
 <symbol id="soundIcon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<div id="core-boot" class="core-boot" hidden aria-label="Загрузка CORE.OS">
-<canvas id="core-boot-canvas" aria-hidden="true"></canvas><div class="core-boot-top"><span class="core-boot-brand">CORE<span>.</span>OS</span><span class="core-boot-label">SYSTEM INITIALIZATION / 2027</span></div>
+<div id="core-boot" class="core-boot" hidden aria-label="Орбитальное вступление CORE.OS">
+<div class="core-boot-top"><span class="core-boot-brand">CORE<span>.</span>OS</span><span class="core-boot-label">ЗЕМЛЯ &nbsp;/&nbsp; КАЗАХСТАН</span></div>
 <div class="core-boot-info"><div id="core-boot-phase" class="core-boot-phase"></div><div id="core-boot-detail" class="core-boot-detail"></div></div>
 <div class="core-boot-footer"><div class="core-boot-progress"><div id="core-boot-progress"></div></div><span id="core-boot-percent">0%</span><button type="button" id="bootAudio" aria-pressed="false">Музыка: выкл.</button><button type="button" id="core-boot-pause">Пауза</button><button type="button" id="core-boot-skip">Пропустить</button></div>
 </div>
-<audio id="bootSound" preload="none" loop src="./assets/paranoid.mp3?v=20270101-azimuth"></audio>
+<audio id="bootSound" preload="none" loop src="./assets/paranoid.mp3?v=20270101-perigee"></audio>
 <div class="scroll-gauge" aria-hidden="true"><i></i></div>
 <header class="header"><div class="shell header-inner">
 <a class="brand" href="#top" aria-label="CORE.OS — начало"><svg aria-hidden="true"><use href="#mark"/></svg><span><b>CORE<span class="accent">.</span>OS</b><small>CORE.SINGL / ЛИЧНЫЙ ПРОФИЛЬ</small></span></a>
@@ -40,18 +40,21 @@
 <div class="header-actions"><button id="musicControl" type="button" class="icon-button js-action sound-button" aria-pressed="false" title="Музыка" aria-label="Включить музыку" hidden><svg aria-hidden="true"><use href="#soundIcon"/></svg><span>Музыка: выкл.</span></button><button id="replayIntro" type="button" class="icon-button js-action" title="Повторить вступление" aria-label="Повторить вступление" hidden><svg aria-hidden="true"><use href="#replay"/></svg></button><button id="boardMode" type="button" class="board-button js-action" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#board"/></svg><span>На доску</span></button></div>
 </div></header>
 <main id="main">
-<section class="hero shell" id="top" aria-labelledby="hero-title" data-cinematic>
-<div class="hero-media cinematic-media" data-cinematic-media data-cinematic-depth="0.35"><div class="cinematic-plane earth-plane" data-cinematic-plane><img src="./assets/earth-hero.webp?v=20270101-azimuth" alt="" width="1800" height="1800" decoding="async" fetchpriority="high"></div></div>
-<div class="hero-shade" aria-hidden="true"></div>
-<div class="hero-caption"><span class="caption-line"></span><span>Казахстан · художественная визуализация</span></div>
-<div class="hero-copy" data-cinematic-reveal>
-<div class="eyebrow"><span class="status-dot"></span><span>CORE.SINGL</span><i></i><span>2027</span></div>
+<section class="hero shell hero-atlas" id="top" aria-labelledby="hero-title">
+<div class="hero-copy">
+<div class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Личный профиль</div>
 <h1 id="hero-title">CORE<span class="accent">.</span><span class="hero-os">OS</span></h1>
 <p class="hero-heading">Привет, я Даниил.</p>
-<p class="hero-description">Создаю проекты, пробую новые технологии, люблю силовой спорт. Это мой личный цифровой профиль и история того, что я пробовал сделать.</p>
+<p class="hero-description">Делаю веб-приложения и ботов, учусь работать с электровозами. В свободное время тренируюсь со штангой.</p>
 <div class="hero-actions"><a class="primary-button" href="#work">Мои проекты <svg aria-hidden="true"><use href="#arrow"/></svg></a><a class="text-button" href="#field">Обо мне <span>↓</span></a></div>
 </div>
-<div class="hero-bottom"><span>Личный профиль / CORE.SINGL</span><a href="#field" aria-label="Пролистать к разделу обо мне"><span>Дальше</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<figure class="orbital-figure">
+<div class="orbital-window" id="orbit-destination"><picture>
+<source media="(orientation: portrait)" srcset="./assets/perigee-portrait.webp?v=20270101-perigee" width="720" height="1280">
+<img id="orbit-still" src="./assets/perigee-landscape.webp?v=20270101-perigee" alt="Вид с орбиты на озеро Балхаш и облака над степью" width="1920" height="1080" fetchpriority="high" decoding="async">
+</picture></div>
+<figcaption class="orbital-caption"><span class="plate-number">01</span><span>Озеро Балхаш</span><small>Казахстан</small></figcaption>
+</figure>
 </section>
 <section class="section shell" id="field">
 <div class="section-heading"><span class="section-index">01 / ПРОФИЛЬ</span><h2>Немного обо мне.</h2><p>Люблю разбираться в том, как всё устроено, пробовать технологии на практике и делать что-то своё.</p></div>
@@ -63,7 +66,7 @@
 <section class="section shell" id="work">
 <div class="section-heading split"><div><span class="section-index">02 / ПРОЕКТЫ</span><h2>То, что я делал.</h2></div><p>От небольших экспериментов до веб-приложений и командных проектов.</p></div>
 <div class="project-grid">
-<article class="project project-depot" data-cinematic><div class="cinematic-media project-media depot-media" data-cinematic-media data-cinematic-depth="0.8"><div class="cinematic-plane" data-cinematic-plane><img class="media-still" src="./assets/loco-poster.webp?v=20270101-azimuth" alt="" loading="lazy" decoding="async"><video data-cinematic-video data-src="./assets/loco-loop.webm?v=20270101-azimuth" poster="./assets/loco-poster.webp?v=20270101-azimuth" muted loop playsinline preload="none" aria-hidden="true"></video></div><button type="button" class="motion-toggle js-action" data-motion-toggle aria-pressed="false" hidden>Пауза движения</button><span class="media-caption">3D-визуализация / художественная модель электровоза</span></div><div class="project-body" data-cinematic-reveal><div class="project-status"><span class="status-dot"></span> КОМАНДНЫЙ ПРОТОТИП / ДЕМО</div><h3>NewRail Depot.</h3><p>Цифровой паспорт локомотива: узлы, заявки, ремонты, история и QR. Командный прототип. Сейчас это демонстрация, не для реальных данных.</p><details><summary>Команда проекта</summary><p>Буйленков Даниил · Голубятников Никита · Черный Богдан</p></details><div class="project-bottom"><span>WEB · RAILWAY · FIREBASE</span><a href="https://newrail-project.github.io/rail-hackathon/" target="_blank" rel="noopener noreferrer" aria-label="Открыть NewRail Depot в новой вкладке">Открыть проект <svg aria-hidden="true"><use href="#external"/></svg></a></div></div></article>
+<article class="project project-depot" data-cinematic><div class="cinematic-media project-media depot-media" data-cinematic-media data-cinematic-depth="0.8"><div class="cinematic-plane" data-cinematic-plane><img class="media-still" src="./assets/loco-poster.webp?v=20270101-perigee" alt="" loading="lazy" decoding="async"><video data-cinematic-video data-src="./assets/loco-loop.webm?v=20270101-perigee" poster="./assets/loco-poster.webp?v=20270101-perigee" muted loop playsinline preload="none" aria-hidden="true"></video></div><button type="button" class="motion-toggle js-action" data-motion-toggle aria-pressed="false" hidden>Пауза движения</button><span class="media-caption">3D-визуализация / художественная модель электровоза</span></div><div class="project-body" data-cinematic-reveal><div class="project-status"><span class="status-dot"></span> КОМАНДНЫЙ ПРОТОТИП / ДЕМО</div><h3>NewRail Depot.</h3><p>Цифровой паспорт локомотива: узлы, заявки, ремонты, история и QR. Командный прототип. Сейчас это демонстрация, не для реальных данных.</p><details><summary>Команда проекта</summary><p>Буйленков Даниил · Голубятников Никита · Черный Богдан</p></details><div class="project-bottom"><span>WEB · RAILWAY · FIREBASE</span><a href="https://newrail-project.github.io/rail-hackathon/" target="_blank" rel="noopener noreferrer" aria-label="Открыть NewRail Depot в новой вкладке">Открыть проект <svg aria-hidden="true"><use href="#external"/></svg></a></div></div></article>
 <article class="project text-project" data-cinematic><div class="project-body" data-cinematic-reveal><div class="project-topline"><span>01 / ОБУЧЕНИЕ</span><svg aria-hidden="true"><use href="#code"/></svg></div><div class="project-status"><span class="status-dot"></span> ОБРАЗОВАТЕЛЬНАЯ ПЛАТФОРМА</div><h3>Skillbase.</h3><p>Учебные материалы, тестирование, интерактивные Live-занятия, журнал и аналитика.</p><div class="project-bottom"><span>WEB · FIREBASE · EDTECH</span><a href="https://newrail-project.github.io/skillbase/" target="_blank" rel="noopener noreferrer" aria-label="Открыть Skillbase в новой вкладке">Открыть <svg aria-hidden="true"><use href="#external"/></svg></a></div></div></article>
 <article class="project text-project" data-cinematic><div class="project-body" data-cinematic-reveal><div class="project-topline"><span>02 / КОММУНИКАЦИЯ</span><svg aria-hidden="true"><use href="#terminalIcon"/></svg></div><div class="project-status"><span class="status-dot"></span> ВЕБ-ПИЛОТ</div><h3>NewRail Chat.</h3><p>Корпоративный мессенджер: организационная структура, рабочие чаты и взаимодействие сотрудников.</p><div class="project-bottom"><span>WEB · FIREBASE · CHAT</span><a href="https://newrail-chat-07363.web.app/" target="_blank" rel="noopener noreferrer" aria-label="Открыть NewRail Chat в новой вкладке">Открыть <svg aria-hidden="true"><use href="#external"/></svg></a></div></div></article>
 </div>
@@ -73,7 +76,7 @@
 <a class="archive" data-cinematic href="https://daniil-git-html.github.io/Depo-project/index.html" target="_blank" rel="noopener noreferrer"><div data-cinematic-reveal><span>05 / УЧЕБНЫЙ ПРОЕКТ</span><h3>Project Depo</h3><p>Сайт к макету ремонтного депо.</p></div><svg aria-hidden="true"><use href="#external"/></svg></a>
 <a class="archive" data-cinematic href="https://github.com/daniil-git-html/diana-android" target="_blank" rel="noopener noreferrer"><div data-cinematic-reveal><span>06 / ЭКСПЕРИМЕНТ</span><h3>D.I.A.N.A.</h3><p>Интерактивный AI-ассистент для Android.</p></div><svg aria-hidden="true"><use href="#external"/></svg></a>
 </div>
-<article class="agent-feature" data-cinematic><div class="cinematic-media agent-media" data-cinematic-media data-cinematic-depth="0.7"><div class="cinematic-plane" data-cinematic-plane><img class="media-still" src="./assets/ai-poster.webp?v=20270101-azimuth" alt="" loading="lazy" decoding="async"><video data-cinematic-video data-src="./assets/ai-loop.webm?v=20270101-azimuth" poster="./assets/ai-poster.webp?v=20270101-azimuth" muted loop playsinline preload="none" aria-hidden="true"></video></div><button type="button" class="motion-toggle js-action" data-motion-toggle aria-pressed="false" hidden>Пауза движения</button><div class="agent-key" aria-hidden="true"><span>E.V.A.</span><span>D.I.A.N.A.</span><span>SWILL</span></div><span class="media-caption">Концептуальная визуализация AI-модулей</span></div><div class="agent-copy" data-cinematic-reveal><span class="section-index">AI / ЭКСПЕРИМЕНТЫ</span><h3>Ассистенты и автоматизация.</h3><p>Пробовал собирать персональных цифровых помощников, экспериментировал с голосом, памятью, управлением проектами и Android-интерфейсами.</p><div class="agent-tags"><span>E.V.A. · ассистент</span><span>D.I.A.N.A. · Android</span><span>SWILL · автоматизация</span></div></div></article>
+<article class="agent-feature" data-cinematic><div class="cinematic-media agent-media" data-cinematic-media data-cinematic-depth="0.7"><div class="cinematic-plane" data-cinematic-plane><img class="media-still" src="./assets/ai-poster.webp?v=20270101-perigee" alt="" loading="lazy" decoding="async"><video data-cinematic-video data-src="./assets/ai-loop.webm?v=20270101-perigee" poster="./assets/ai-poster.webp?v=20270101-perigee" muted loop playsinline preload="none" aria-hidden="true"></video></div><button type="button" class="motion-toggle js-action" data-motion-toggle aria-pressed="false" hidden>Пауза движения</button><div class="agent-key" aria-hidden="true"><span>E.V.A.</span><span>D.I.A.N.A.</span><span>SWILL</span></div><span class="media-caption">Концептуальная визуализация AI-модулей</span></div><div class="agent-copy" data-cinematic-reveal><span class="section-index">AI / ЭКСПЕРИМЕНТЫ</span><h3>Ассистенты и автоматизация.</h3><p>Пробовал собирать персональных цифровых помощников, экспериментировал с голосом, памятью, управлением проектами и Android-интерфейсами.</p><div class="agent-tags"><span>E.V.A. · ассистент</span><span>D.I.A.N.A. · Android</span><span>SWILL · автоматизация</span></div></div></article>
 <div class="archive-heading"><span>РАННИЕ ЭКСПЕРИМЕНТЫ</span><i></i><span>ИСТОРИЯ</span></div>
 <div class="history-grid">
 <article class="history-card" data-cinematic><div data-cinematic-reveal><span>01 / AI</span><h3>E.V.A.</h3><p>Эксперименты с персональным ассистентом: голос, память, управление задачами.</p><small>Ранний проект</small></div></article>

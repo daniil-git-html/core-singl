@@ -1,0 +1,21 @@
+# Orbital flight: regional image inputs
+
+These are source textures for the prerender. Do not add these large files or intermediate plates to the site's first paint. The new scene is a rendering made from real satellite observations; it is neither a single orbital recording nor a live feed.
+
+**Credit:** NASA Blue Marble: Next Generation, based on Terra/MODIS observations; regional weather imagery from the Terra and Aqua MODIS instruments, distributed by NASA EOSDIS Global Imagery Browse Services (GIBS). Visualization, color compositing and camera movement by CORE.SINGL. No affiliation with or endorsement by NASA.
+
+- [NASA: Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/) describes the 2004 seasonal composite family at up to 500 metres per source pixel. Requesting a 4K crop does not imply finer native resolution.
+- [NASA's Worldview documentation: MODIS corrected reflectance](https://github.com/nasa-gibs/worldview-options-eosdis/blob/master/common/config/metadata/modis/CorrectedReflectance.md) explains the visible-band combination, atmospheric correction and scientific limitations.
+- [NASA GIBS request documentation](https://nasa-gibs.github.io/gibs-api-docs/access-basics/) and [NASA imagery usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
+- All direct requests specify WMS 1.1.1, EPSG:4326, west,south,east,north axis ordering. First row of each plate is north. Sources do not include attribution overlays, logos, geolocation of visitors, third-party base maps, or imagery of people.
+- The local regional cloud mattes are visual interpretations of observed cloud fields, not validated meteorological masks.
+
+| File | Lon west / east | Lat south / north | Pixels | Use |
+|---|---:|---:|---:|---|
+| kz-wide4k.jpg | 32 / 100 | 30 / 66 | 4096 × 2168 | broad Blue Marble regional surface |
+| balkhash4k.jpg | 65 / 84 | 39 / 53 | 4096 × 3018 | higher frequency regional detail for Lake Balkhash arrival |
+| kz-clouds.jpg | 55 / 80 | 41.2 / 55.8 | 2500 × 1460 | derived from corrected reflectance on 19 July 2023 (Terra); cloud-free center, asymmetric front over Balkhash |
+| med-ground.jpg | 5 / 70 | 15 / 60 | 3328 × 2304 | cloudless BMNG + actual summer MODIS water, rejecting black gaps and bright glint from swaths |
+| med-clouds.jpg | 5 / 70 | 15 / 60 | 3328 × 2304 | dated 19 July 2023 Terra/Aqua cloud matte, feathered edges; do NOT duplicate baked cloud plates |
+
+The .source.txt beside each source JPG contains its exact download URI. See get_plates.py, more_plates.py, make_med.py and make_cloud.py for region/processing. No API keys, telemetry or runtime calls needed.
